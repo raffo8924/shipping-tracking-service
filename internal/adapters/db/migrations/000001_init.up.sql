@@ -79,7 +79,7 @@ create unique index uq_transition_without_reason
 
 create table cargo (
                        id uuid primary key,
-                       reference text not null unique,
+                       reference text not null,
                        description text,
                        vessel_id uuid not null references vessel(id),
                        status_code text references cargo_status(code),
@@ -91,6 +91,10 @@ create table cargo (
                        removed_by varchar(255),
                        removed boolean not null default false
 );
+
+CREATE UNIQUE INDEX ux_cargo_reference_active
+    ON cargo (reference)
+    WHERE removed = false;
 
 create index idx_cargo_active_reference
     on cargo (reference)

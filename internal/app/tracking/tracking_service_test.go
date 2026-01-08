@@ -20,7 +20,8 @@ func TestTrackingService_Create_CargoIdInvalid(t *testing.T) {
 
 	repoTracking := new(mockTracking.MockRepository)
 	repoCargo := new(mockCargo.MockRepository)
-	svc := NewTrackingService(repoTracking, repoCargo)
+	publisher := new(mockTracking.MockPublisher)
+	svc := NewTrackingService(repoTracking, repoCargo, publisher)
 
 	_, err := svc.Create(ctx, domainTracking.CreateRequest{Request: domainTracking.Request{CargoId: uuid.Nil}})
 	require.ErrorIs(t, err, domainTracking.ErrCargoInvalid)
@@ -35,7 +36,8 @@ func TestTrackingService_Create_CargoRepoError(t *testing.T) {
 
 	repoTracking := new(mockTracking.MockRepository)
 	repoCargo := new(mockCargo.MockRepository)
-	svc := NewTrackingService(repoTracking, repoCargo)
+	publisher := new(mockTracking.MockPublisher)
+	svc := NewTrackingService(repoTracking, repoCargo, publisher)
 
 	cargoID := uuid.New()
 	expectedErr := errors.New("db down")
@@ -60,7 +62,8 @@ func TestTrackingService_Create_CargoNotFound(t *testing.T) {
 
 	repoTracking := new(mockTracking.MockRepository)
 	repoCargo := new(mockCargo.MockRepository)
-	svc := NewTrackingService(repoTracking, repoCargo)
+	publisher := new(mockTracking.MockPublisher)
+	svc := NewTrackingService(repoTracking, repoCargo, publisher)
 
 	cargoID := uuid.New()
 	repoCargo.On("FindByID", ctx, cargoID).Return((*domainCargo.Cargo)(nil), nil).Once()
@@ -83,7 +86,8 @@ func TestTrackingService_Create_TrackingNotInitialized(t *testing.T) {
 
 	repoTracking := new(mockTracking.MockRepository)
 	repoCargo := new(mockCargo.MockRepository)
-	svc := NewTrackingService(repoTracking, repoCargo)
+	publisher := new(mockTracking.MockPublisher)
+	svc := NewTrackingService(repoTracking, repoCargo, publisher)
 
 	cargoID := uuid.New()
 	c := &domainCargo.Cargo{
@@ -110,7 +114,8 @@ func TestTrackingService_Create_NoOpTransition(t *testing.T) {
 
 	repoTracking := new(mockTracking.MockRepository)
 	repoCargo := new(mockCargo.MockRepository)
-	svc := NewTrackingService(repoTracking, repoCargo)
+	publisher := new(mockTracking.MockPublisher)
+	svc := NewTrackingService(repoTracking, repoCargo, publisher)
 
 	cargoID := uuid.New()
 	cur := "IN_TRANSIT"
@@ -139,7 +144,8 @@ func TestTrackingService_Create_IsStatusTransitionAllowed_Error(t *testing.T) {
 
 	repoTracking := new(mockTracking.MockRepository)
 	repoCargo := new(mockCargo.MockRepository)
-	svc := NewTrackingService(repoTracking, repoCargo)
+	publisher := new(mockTracking.MockPublisher)
+	svc := NewTrackingService(repoTracking, repoCargo, publisher)
 
 	cargoID := uuid.New()
 	from := "PENDING"
@@ -171,7 +177,8 @@ func TestTrackingService_Create_InvalidStatusTransition(t *testing.T) {
 
 	repoTracking := new(mockTracking.MockRepository)
 	repoCargo := new(mockCargo.MockRepository)
-	svc := NewTrackingService(repoTracking, repoCargo)
+	publisher := new(mockTracking.MockPublisher)
+	svc := NewTrackingService(repoTracking, repoCargo, publisher)
 
 	cargoID := uuid.New()
 	from := "PENDING"
@@ -202,7 +209,8 @@ func TestTrackingService_Create_Success(t *testing.T) {
 
 	repoTracking := new(mockTracking.MockRepository)
 	repoCargo := new(mockCargo.MockRepository)
-	svc := NewTrackingService(repoTracking, repoCargo)
+	publisher := new(mockTracking.MockPublisher)
+	svc := NewTrackingService(repoTracking, repoCargo, publisher)
 
 	cargoID := uuid.New()
 	from := "PENDING"
@@ -239,6 +247,11 @@ func TestTrackingService_Create_Success(t *testing.T) {
 		Return(expected, nil).
 		Once()
 
+	publisher.
+		On("PublishTrackingEvent", mock.Anything, mock.Anything).
+		Return(nil).
+		Once()
+
 	out, err := svc.Create(ctx, domainTracking.CreateRequest{
 		Request: domainTracking.Request{
 			CargoId:      cargoID,
@@ -260,7 +273,8 @@ func TestTrackingService_Find_DelegatesToRepo(t *testing.T) {
 
 	repoTracking := new(mockTracking.MockRepository)
 	repoCargo := new(mockCargo.MockRepository)
-	svc := NewTrackingService(repoTracking, repoCargo)
+	publisher := new(mockTracking.MockPublisher)
+	svc := NewTrackingService(repoTracking, repoCargo, publisher)
 
 	cargoID := uuid.New()
 	expected := &domainTracking.ResponseList{}

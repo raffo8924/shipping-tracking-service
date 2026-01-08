@@ -18,6 +18,15 @@ type HttpConfig struct {
 	Port string
 }
 
+type MQTTPublisherConfig struct {
+	Host       string
+	Port       string
+	Exchange   string
+	RoutingKey string
+	Queue      string
+	Prefetch   string
+}
+
 func LoadDBConfig() *DBConfig {
 	return &DBConfig{
 		Host:     getEnv("DB_HOST", "localhost"),
@@ -32,6 +41,17 @@ func LoadDBConfig() *DBConfig {
 func LoadHttpConfig() *HttpConfig {
 	return &HttpConfig{
 		Port: getEnv("HTTP_PORT", "8080"),
+	}
+}
+
+func LoadMQTTConfig() *MQTTPublisherConfig {
+	return &MQTTPublisherConfig{
+		Host:       getEnv("RABBITMQ_HOST", "localhost"),
+		Port:       getEnv("RABBITMQ_PORT", "5672"),
+		Exchange:   getEnv("RABBITMQ_EXCHANGE", "tracking.events"),
+		RoutingKey: getEnv("RABBITMQ_ROUTING_KEY", "tracking.event"),
+		Queue:      getEnv("RABBITMQ_QUEUE", "tracking.shipping-tracking-service"),
+		Prefetch:   getEnv("RABBITMQ_PREFETCH", "10"),
 	}
 }
 

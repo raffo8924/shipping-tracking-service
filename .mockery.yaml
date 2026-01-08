@@ -43,6 +43,12 @@ packages:
           outpkg: trackingmocks
           filename: repository_mock.go
 
+      Publisher:
+        config:
+          dir: internal/mocks/tracking
+          filename: publisher_mock.go
+          outpkg: trackingmocks
+
   github.com/raffo8924/shipping-tracking-service/internal/app/tracking:
     interfaces:
       Service:

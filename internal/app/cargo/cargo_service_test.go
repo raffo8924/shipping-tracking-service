@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/raffo8924/shipping-tracking-service/internal/domain/common"
+	mockTracking "github.com/raffo8924/shipping-tracking-service/internal/mocks/tracking"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
@@ -25,7 +26,8 @@ func TestCargoService_Create_InvalidReference(t *testing.T) {
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	var testCtx = context.Background()
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	_, err := svc.Create(testCtx, domaincargo.CreateRequest{
 		Request: domaincargo.Request{
@@ -48,7 +50,8 @@ func TestCargoService_Create_InvalidDescription(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	desc := "   "
 	_, err := svc.Create(ctx, domaincargo.CreateRequest{
@@ -73,7 +76,8 @@ func TestCargoService_Create_InvalidVesselId(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	_, err := svc.Create(ctx, domaincargo.CreateRequest{
 		Request: domaincargo.Request{
@@ -96,7 +100,8 @@ func TestCargoService_Create_VesselRepoError_ReturnsError(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	vID := uuid.New()
 	expectedErr := errors.New("db error")
@@ -126,7 +131,8 @@ func TestCargoService_Create_VesselNotFound_ReturnsDomainError(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	vID := uuid.New()
 
@@ -156,7 +162,8 @@ func TestCargoService_Create_FindByReferenceRepoError_ReturnsError(t *testing.T)
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	vID := uuid.New()
 	expectedErr := errors.New("db error")
@@ -190,7 +197,8 @@ func TestCargoService_Create_ReferenceAlreadyExists(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	vID := uuid.New()
 
@@ -225,7 +233,8 @@ func TestCargoService_Create_Success_TrimsReference_SetsStatus_WithInitStatusCod
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	vID := uuid.New()
 
@@ -262,6 +271,11 @@ func TestCargoService_Create_Success_TrimsReference_SetsStatus_WithInitStatusCod
 		Return(expected, nil).
 		Once()
 
+	publisher.
+		On("PublishTrackingEvent", mock.Anything, mock.Anything).
+		Return(nil).
+		Once()
+
 	created, err := svc.Create(ctx, domaincargo.CreateRequest{
 		Request: domaincargo.Request{
 			Reference: "  REF-1  ",
@@ -288,7 +302,8 @@ func TestCargoService_Update_InvalidReference(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	id := uuid.New()
 
@@ -314,7 +329,8 @@ func TestCargoService_Update_InvalidDescription(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	id := uuid.New()
 	desc := "   "
@@ -342,7 +358,8 @@ func TestCargoService_Update_InvalidVesselId(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	id := uuid.New()
 
@@ -368,7 +385,8 @@ func TestCargoService_Update_FindByIDRepoError_ReturnsError(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	id := uuid.New()
 	expectedErr := errors.New("db error")
@@ -399,7 +417,8 @@ func TestCargoService_Update_NotFound_ReturnsDomainNotFound(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	id := uuid.New()
 
@@ -430,7 +449,8 @@ func TestCargoService_Update_ReferenceAlreadyUsedByAnotherCargo_ReturnsConflict(
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	id := uuid.New()
 	otherID := uuid.New()
@@ -467,7 +487,8 @@ func TestCargoService_Update_SameReferenceAsItself_DoesNotCheckUniqueness(t *tes
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	id := uuid.New()
 	vID := uuid.New()
@@ -510,7 +531,8 @@ func TestCargoService_Update_ChangesVessel_VesselNotFound_ReturnsDomainError(t *
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	id := uuid.New()
 	oldVID := uuid.New()
@@ -547,7 +569,8 @@ func TestCargoService_Update_Success_TrimsReference_AllowsUpdate(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	id := uuid.New()
 	vID := uuid.New()
@@ -599,7 +622,8 @@ func TestCargoService_GetByID_RepoError_ReturnsError(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	id := uuid.New()
 	expectedErr := errors.New("db error")
@@ -623,7 +647,8 @@ func TestCargoService_GetByID_NotFound_ReturnsDomainNotFound(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	id := uuid.New()
 
@@ -646,7 +671,8 @@ func TestCargoService_GetByID_Success(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	id := uuid.New()
 	expected := &domaincargo.Cargo{
@@ -678,7 +704,8 @@ func TestCargoService_Find_RepoError_ReturnsError(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	filter := domaincargo.Filter{Page: ptr(1), Limit: ptr(10)}
 	expectedErr := errors.New("db error")
@@ -702,7 +729,8 @@ func TestCargoService_Find_Success(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	filter := domaincargo.Filter{Page: ptr(1), Limit: ptr(10)}
 
@@ -742,7 +770,8 @@ func TestCargoService_Remove_FindByIDError_ReturnsError(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	id := uuid.New()
 	expectedErr := errors.New("db error")
@@ -765,7 +794,8 @@ func TestCargoService_Remove_NotFound_ReturnsDomainNotFound(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	id := uuid.New()
 
@@ -787,7 +817,8 @@ func TestCargoService_Remove_StatusNotPending_ReturnsDomainConflict(t *testing.T
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	id := uuid.New()
 
@@ -809,7 +840,8 @@ func TestCargoService_Remove_DeleteRepoError_ReturnsError(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	id := uuid.New()
 	expectedErr := errors.New("db error")
@@ -836,7 +868,8 @@ func TestCargoService_Remove_Success_Deletes(t *testing.T) {
 
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
-	svc := appcargo.NewCargoService(repoCargo, repoVessel)
+	publisher := new(mockTracking.MockPublisher)
+	svc := appcargo.NewCargoService(repoCargo, repoVessel, publisher)
 
 	id := uuid.New()
 

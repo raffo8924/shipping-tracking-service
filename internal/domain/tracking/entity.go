@@ -35,3 +35,10 @@ type Request struct {
 type ResponseList struct {
 	Items []Tracking
 }
+
+type TrackingEvent struct {
+	CargoID   string  `json:"cargo_id"`
+	OldStatus *string `json:"old_status,omitempty"`
+	NewStatus string  `json:"new_status"`
+	Timestamp string  `json:"timestamp"`
+}

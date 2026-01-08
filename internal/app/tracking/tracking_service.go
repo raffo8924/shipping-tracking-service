@@ -2,6 +2,7 @@ package tracking
 
 import (
 	"context"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/raffo8924/shipping-tracking-service/internal/domain/cargo"
@@ -11,11 +12,12 @@ import (
 type trackingService struct {
 	repoTracking tracking.Repository
 	repoCargo    cargo.Repository
+	publisher    tracking.Publisher
 }
 
 // NewTrackingService constructor
-func NewTrackingService(repoTracking tracking.Repository, repoCargo cargo.Repository) Service {
-	return &trackingService{repoTracking: repoTracking, repoCargo: repoCargo}
+func NewTrackingService(repoTracking tracking.Repository, repoCargo cargo.Repository, publisher tracking.Publisher) Service {
+	return &trackingService{repoTracking: repoTracking, repoCargo: repoCargo, publisher: publisher}
 }
 
 func (c *trackingService) Create(ctx context.Context, input tracking.CreateRequest) (*tracking.Tracking, error) {
@@ -53,7 +55,21 @@ func (c *trackingService) Create(ctx context.Context, input tracking.CreateReque
 	}
 	input.ID = id
 
-	return c.repoTracking.CreateTrackingAndUpdateCargoStatus(ctx, &input)
+	created, err := c.repoTracking.CreateTrackingAndUpdateCargoStatus(ctx, &input)
+	if err != nil {
+		return nil, err
+	}
+
+	evt := tracking.TrackingEvent{
+		CargoID:   created.CargoId.String(),
+		OldStatus: created.FromStatusCode,
+		NewStatus: created.ToStatusCode,
+		Timestamp: created.CreatedAt.UTC().Format(time.RFC3339),
+	}
+
+	_ = c.publisher.PublishTrackingEvent(ctx, evt)
+
+	return created, nil
 }
 
 // Find implements Service.

@@ -1,0 +1,714 @@
+openapi: 3.0.2
+info:
+  title: shipping-tracking-service API
+  version: 1.0.0
+  description: This is a shipping-tracking-service Api Server based on the OpenAPI 3.0 specification.
+  termsOfService: http://swagger.io/terms/
+  contact:
+    name: Javier Raffo
+    url: https://github.com/raffo8924/shipping-tracking-service
+    email: raffo8924@gmail.com
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
+paths:
+  /vessels:
+    summary: Path used to manage the list of vessels.
+    description: >-
+      The REST endpoint/path used to list and create zero or more `Vessel` entities.  This path contains
+      a `GET` and `POST` operation to perform the list and create tasks, respectively.
+    get:
+      parameters:
+        -
+          name: limit
+          description: ''
+          schema:
+            type: integer
+          in: query
+        -
+          name: page
+          description: ''
+          schema:
+            type: integer
+          in: query
+        -
+          name: sort
+          description: ''
+          schema:
+            type: string
+          in: query
+        -
+          name: id
+          description: ''
+          schema:
+            format: uuid
+            type: string
+          in: query
+        -
+          name: name
+          description: ''
+          schema:
+            type: string
+          in: query
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VesselResponseList'
+          description: Successful response - returns an array of `Vessel` entities.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Unexpected Error
+      operationId: getVessels
+      summary: List All Vessels
+      description: Gets a list of all `Vessel` entities.
+    post:
+      requestBody:
+        description: A new `Vessel` to be created.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VesselRequest'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vessel'
+          description: Successful response.
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: A Exception and Response Error detail
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Already namel of mapper exists
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Unexpected Error
+      operationId: createVessel
+      summary: Create a Vessel
+      description: Creates a new instance of a `Vessel`.
+  /vessels/{vesselId}:
+    summary: Path used to manage a single Vessel.
+    description: >-
+      The REST endpoint/path used to get, update, and delete single instances of an `Vessel`.  This path
+      contains `GET`, `PUT`, and `DELETE` operations used to perform the get, update, and delete tasks,
+      respectively.
+    get:
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vessel'
+          description: Successful response - returns a single `Vessel`.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Not found Vessel
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Unexpected Error
+      operationId: getVessel
+      summary: Get a Vessel
+      description: Gets the details of a single instance of a `Vessel`.
+    put:
+      requestBody:
+        description: Updated `Vessel` information.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VesselRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vessel'
+          description: Successful response.
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: A Exception and Response Error detail
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Not found Vessel
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Already name vesseil exists
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Unexpected Error
+      operationId: updateVessel
+      summary: Update a Vessel
+      description: Updates an existing `Vessel`.
+    delete:
+      responses:
+        '204':
+          description: Successful response.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Not found Vessel
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Vessel already use in Cargos
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Unexpected Error
+      operationId: deleteVessel
+      summary: Delete a Vessel
+      description: Deletes an existing `Vessel`.
+    parameters:
+      -
+        name: vesselId
+        description: A unique identifier for a `Vessel`.
+        schema:
+          format: uuid
+          type: string
+        in: path
+        required: true
+  /cargos:
+    summary: Path used to manage the list of cargos.
+    description: >-
+      The REST endpoint/path used to list and create zero or more `Cargo` entities.  This path contains
+      a `GET` and `POST` operation to perform the list and create tasks, respectively.
+    get:
+      parameters:
+        -
+          name: limit
+          description: ''
+          schema:
+            type: integer
+          in: query
+        -
+          name: page
+          description: ''
+          schema:
+            type: integer
+          in: query
+        -
+          name: sort
+          description: ''
+          schema:
+            type: string
+          in: query
+        -
+          name: id
+          description: ''
+          schema:
+            format: uuid
+            type: string
+          in: query
+        -
+          name: reference
+          description: ''
+          schema:
+            type: string
+          in: query
+        -
+          name: vesselId
+          description: ''
+          schema:
+            format: uuid
+            type: string
+          in: query
+        -
+          name: statusCode
+          description: ''
+          schema:
+            type: string
+          in: query
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CargoResponseList'
+          description: Successful response - returns an array of `Cargo` entities.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Unexpected Error
+      operationId: getCargos
+      summary: List All Cargos
+      description: Gets a list of all `Cargo` entities.
+    post:
+      requestBody:
+        description: A new `Cargo` to be created.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CargoRequest'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cargo'
+          description: Successful response.
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: A Exception and Response Error detail
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Already reference exists
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Unexpected Error
+      operationId: createCargo
+      summary: Create a Cargo
+      description: Creates a new instance of a `Cargo`.
+  /cargos/{cargoId}:
+    summary: Path used to manage a single Cargo.
+    description: >-
+      The REST endpoint/path used to get, update, and delete single instances of an `Cargo`.  This path
+      contains `GET`, `PUT`, and `DELETE` operations used to perform the get, update, and delete tasks,
+      respectively.
+    get:
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cargo'
+          description: Successful response - returns a single `Cargo`.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Not found cargo
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Unexpected Error
+      operationId: getCargo
+      summary: Get a Cargo
+      description: Gets the details of a single instance of a `Cargo`.
+    put:
+      requestBody:
+        description: Updated `Cargo` information.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CargoRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cargo'
+          description: Successful response.
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: A Exception and Response Error detail
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Not found cargo
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Already reference exists
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Unexpected Error
+      operationId: updateCargo
+      summary: Update a Cargo
+      description: Updates an existing `Cargo`.
+    delete:
+      responses:
+        '204':
+          description: Successful response.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Not found cargo
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Cargo is not init status code
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Unexpected Error
+      operationId: deleteCargo
+      summary: Delete a Cargo
+      description: Deletes an existing `Cargo`.
+    parameters:
+      -
+        name: cargoId
+        description: A unique identifier for a `Cargo`.
+        schema:
+          format: uuid
+          type: string
+        in: path
+        required: true
+  /cargos/{cargoId}/trackings:
+    summary: Path used to get List of TrackingEvent from Cargo.
+    description: ''
+    get:
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TrackingEvent'
+          description: Successful response - returns a list of `TrackingEvent`.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Unexpected Error
+      operationId: getTrackingEvent
+      summary: Get history of TrackingEvent from Cargo
+      description: Gets the list of `TrackingEvent`.
+    parameters:
+      -
+        name: cargoId
+        description: A unique identifier for a `Cargo`.
+        schema:
+          format: uuid
+          type: string
+        in: path
+        required: true
+  /cargos/{cargoId}/status:
+    summary: Path used to registry new Tracking event and update status of cargo
+    description: ''
+    post:
+      requestBody:
+        description: A new `TrackingEvent` to be created.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrackingEventRequest'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackingEvent'
+          description: Successful response.
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: A Exception and Response Error detail
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Not found Cargo
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Status code with conflict
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Unexpected Error
+      operationId: changeCargoStatus
+      summary: Update status of Cargo and Registry a Tracking Event from Cargo
+      description: Creates a new instance of a `TrackingEvent`.
+    parameters:
+      -
+        name: cargoId
+        description: A unique identifier for a `Cargo`.
+        schema:
+          format: uuid
+          type: string
+        in: path
+        required: true
+components:
+  schemas:
+    Error:
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+    ResponseList:
+      description: ''
+      required:
+        - page
+        - total
+        - hasNextPage
+        - hasPreviousPage
+      type: object
+      properties:
+        page:
+          description: ''
+          type: integer
+        total:
+          format: int64
+          description: Global total
+          type: integer
+        hasNextPage:
+          description: ''
+          type: boolean
+        hasPreviousPage:
+          description: ''
+          type: boolean
+    AbstractModel:
+      description: ''
+      required:
+        - id
+      type: object
+      properties:
+        createdAt:
+          format: date-time
+          description: ''
+          type: string
+        updatedAt:
+          format: date-time
+          description: ''
+          type: string
+        createdBy:
+          description: ''
+          type: string
+        updatedBy:
+          description: ''
+          type: string
+        id:
+          format: uuid
+          description: ''
+          type: string
+    CargoResponseList:
+      description: ''
+      type: object
+      allOf:
+        -
+          required:
+            - items
+          type: object
+          properties:
+            items:
+              description: ''
+              type: array
+              items:
+                $ref: '#/components/schemas/Cargo'
+        -
+          $ref: '#/components/schemas/ResponseList'
+    Vessel:
+      description: ''
+      type: object
+      allOf:
+        -
+          required:
+            - name
+            - capacity
+          type: object
+          properties:
+            name:
+              description: ''
+              type: string
+            capacity:
+              description: ''
+              type: integer
+            currentLat:
+              description: ''
+              type: number
+            currentLng:
+              description: ''
+              type: number
+        -
+          $ref: '#/components/schemas/AbstractModel'
+    Cargo:
+      description: ''
+      type: object
+      allOf:
+        -
+          required:
+            - reference
+            - vesselId
+          type: object
+          properties:
+            reference:
+              description: ''
+              type: string
+            description:
+              description: ''
+              type: string
+            vesselId:
+              format: uuid
+              description: ''
+              type: string
+            statusCode:
+              description: ''
+              type: string
+        -
+          $ref: '#/components/schemas/AbstractModel'
+    VesselResponseList:
+      description: ''
+      type: object
+      allOf:
+        -
+          required:
+            - items
+          type: object
+          properties:
+            items:
+              description: ''
+              type: array
+              items:
+                $ref: '#/components/schemas/Vessel'
+        -
+          $ref: '#/components/schemas/ResponseList'
+    VesselRequest:
+      description: ''
+      required:
+        - name
+        - capacity
+      type: object
+      properties:
+        name:
+          description: ''
+          type: string
+        capacity:
+          description: ''
+          type: integer
+        currentLat:
+          description: ''
+          type: number
+        currentLng:
+          description: ''
+          type: number
+    CargoRequest:
+      description: ''
+      required:
+        - reference
+        - vesselId
+      type: object
+      properties:
+        reference:
+          description: ''
+          type: string
+        description:
+          description: ''
+          type: string
+        vesselId:
+          format: uuid
+          description: ''
+          type: string
+    TrackingEvent:
+      description: ''
+      type: object
+      allOf:
+        -
+          required:
+            - toStatusCode
+          type: object
+          properties:
+            fromStatusCode:
+              description: ''
+              type: string
+            toStatusCode:
+              description: ''
+              type: string
+            reasonCode:
+              description: ''
+              type: string
+            note:
+              description: ''
+              type: string
+        -
+          $ref: '#/components/schemas/AbstractModel'
+    TrackingEventRequest:
+      description: ''
+      required:
+        - toStatusCode
+      type: object
+      properties:
+        toStatusCode:
+          description: ''
+          type: string
+        note:
+          description: ''
+          type: string
+        reasonCode:
+          description: ''
+          type: string

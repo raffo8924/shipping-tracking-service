@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:17.5
+    environment:
+      POSTGRES_DB: shipping_test
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U test -d shipping_test"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: shipping_test
+      DB_USER: test
+      DB_PASSWORD: test
+      GO_ENV: test
+    depends_on:
+      postgres:
+        condition: service_healthy

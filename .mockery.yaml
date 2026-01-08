@@ -1,0 +1,52 @@
+with-expecter: true
+inpackage: false
+testonly: false
+
+packages:
+  github.com/raffo8924/shipping-tracking-service/internal/domain/vessel:
+    interfaces:
+      Repository:
+        config:
+          dir: internal/mocks/vessel
+          outpkg: vesselmocks
+          filename: repository_mock.go
+
+  github.com/raffo8924/shipping-tracking-service/internal/app/vessel:
+    interfaces:
+      Service:
+        config:
+          dir: internal/mocks/app/vessel
+          filename: service_mock.go
+          outpkg: vesselmocks
+
+  github.com/raffo8924/shipping-tracking-service/internal/domain/cargo:
+    interfaces:
+      Repository:
+        config:
+          dir: internal/mocks/cargo
+          outpkg: cargomocks
+          filename: repository_mock.go
+
+  github.com/raffo8924/shipping-tracking-service/internal/app/cargo:
+    interfaces:
+      Service:
+        config:
+          dir: internal/mocks/app/cargo
+          filename: service_mock.go
+          outpkg: cargomocks
+
+  github.com/raffo8924/shipping-tracking-service/internal/domain/tracking:
+    interfaces:
+      Repository:
+        config:
+          dir: internal/mocks/tracking
+          outpkg: trackingmocks
+          filename: repository_mock.go
+
+  github.com/raffo8924/shipping-tracking-service/internal/app/tracking:
+    interfaces:
+      Service:
+        config:
+          dir: internal/mocks/app/tracking
+          filename: service_mock.go
+          outpkg: trackingmocks

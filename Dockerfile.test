@@ -1,0 +1,26 @@
+FROM golang:1.25.5-alpine
+
+RUN apk add --no-cache git ca-certificates curl
+
+# instala migrate CLI
+RUN curl -L https://github.com/golang-migrate/migrate/releases/download/v4.18.1/migrate.linux-amd64.tar.gz \
+  | tar -xz && mv migrate /usr/local/bin/migrate
+
+WORKDIR /app
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+
+CMD ["sh", "-lc", "\
+  export PATH=/usr/local/go/bin:$PATH && \
+  : \"${DB_HOST:=postgres}\" && \
+  : \"${DB_PORT:=5432}\" && \
+  : \"${DB_NAME:=shipping_test}\" && \
+  : \"${DB_USER:=test}\" && \
+  : \"${DB_PASSWORD:=test}\" && \
+  migrate -source file:///app/internal/adapters/db/migrations \
+          -database \"postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}?sslmode=disable\" up && \
+  go test ./... -tags=integration -p 1 \
+"]

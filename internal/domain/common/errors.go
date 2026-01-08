@@ -1,5 +1,7 @@
 package common
 
+import "errors"
+
 type DomainError struct {
 	Code    string
 	Message string
@@ -20,7 +22,9 @@ func AsDomainError(err error) (*DomainError, bool) {
 	if err == nil {
 		return nil, false
 	}
-
-	de, ok := err.(*DomainError)
-	return de, ok
+	var de *DomainError
+	if errors.As(err, &de) {
+		return de, true
+	}
+	return nil, false
 }

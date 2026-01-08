@@ -3,33 +3,33 @@ package tracking
 import "github.com/raffo8924/shipping-tracking-service/internal/domain/common"
 
 var (
-	ErrCargoInvalid = &common.DomainError{
-		Code:    common.CodeTrackingCargoInvalid,
-		Message: "cargo invalid",
-	}
+	ErrCargoInvalid = common.NewDomainError(
+		common.CodeTrackingCargoInvalid,
+		"cargo invalid",
+	)
 
-	ErrCargoNotFound = &common.DomainError{
-		Code:    common.CodeCargoNotFound,
-		Message: "cargo not found",
-	}
+	ErrCargoNotFound = common.NewDomainError(
+		common.CodeCargoNotFound,
+		"cargo not found",
+	)
 
-	ErrTrackingInvalidStatusTransition = &common.DomainError{
-		Code:    common.CodeTrackingInvalidStatusTransition,
-		Message: "The requested status transition is not allowed for the current cargo status",
-	}
+	ErrTrackingInvalidStatusTransition = common.NewDomainError(
+		common.CodeTrackingInvalidStatusTransition,
+		"The requested status transition is not allowed for the current cargo status",
+	)
 
-	ErrTrackingAlreadyInitialized = &common.DomainError{
-		Code:    common.CodeTrackingAlreadyInitialized,
-		Message: "Tracking already initialized",
-	}
+	ErrTrackingAlreadyInitialized = common.NewDomainError(
+		common.CodeTrackingAlreadyInitialized,
+		"Tracking already initialized",
+	)
 
-	ErrTrackingNotInitialized = &common.DomainError{
-		Code:    common.CodeTrackingNotInitialized,
-		Message: "Tracking not initialized",
-	}
+	ErrTrackingNotInitialized = common.NewDomainError(
+		common.CodeTrackingNotInitialized,
+		"Tracking not initialized",
+	)
 
-	ErrTrackingNoopTransition = &common.DomainError{
-		Code:    common.CodeTrackingNoopTransition,
-		Message: "Tracking noop Transition",
-	}
+	ErrTrackingNoopTransition = common.NewDomainError(
+		common.CodeTrackingNoopTransition,
+		"Tracking noop Transition",
+	)
 )

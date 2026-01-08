@@ -291,7 +291,7 @@ The collection contains:
 You can import it directly into Postman and start testing the API after running:
 
 ```bash
-docker compose up --build
+docker compose down -v --remove-orphans && docker compose up --build
 ```
 
 

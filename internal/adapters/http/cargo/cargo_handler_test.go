@@ -30,6 +30,9 @@ func TestCargoHandler_CreateCargo_BodyNil_Returns400(t *testing.T) {
 }
 
 func TestCargoHandler_CreateCargo_Success_Returns201(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := cargomocks.NewMockService(t)
 	h := httpadapter.NewCargoHandler(svc, log)
@@ -42,7 +45,7 @@ func TestCargoHandler_CreateCargo_Success_Returns201(t *testing.T) {
 
 	svc.
 		EXPECT().
-		Create(domaincargo.CreateRequest{
+		Create(ctx, domaincargo.CreateRequest{
 			Request: domaincargo.Request{
 				Reference:   "REF-001",
 				Description: &desc,
@@ -75,13 +78,16 @@ func TestCargoHandler_CreateCargo_Success_Returns201(t *testing.T) {
 }
 
 func TestCargoHandler_CreateCargo_DomainValidation_Returns400(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := cargomocks.NewMockService(t)
 	h := httpadapter.NewCargoHandler(svc, log)
 
 	svc.
 		EXPECT().
-		Create(domaincargo.CreateRequest{
+		Create(ctx, domaincargo.CreateRequest{
 			Request: domaincargo.Request{
 				Reference:   "",
 				Description: nil,
@@ -105,6 +111,9 @@ func TestCargoHandler_CreateCargo_DomainValidation_Returns400(t *testing.T) {
 }
 
 func TestCargoHandler_GetCargo_NotFound_Returns404(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := cargomocks.NewMockService(t)
 	h := httpadapter.NewCargoHandler(svc, log)
@@ -113,7 +122,7 @@ func TestCargoHandler_GetCargo_NotFound_Returns404(t *testing.T) {
 
 	svc.
 		EXPECT().
-		GetByID(id).
+		GetByID(ctx, id).
 		Return((*domaincargo.Cargo)(nil), domaincargo.ErrCargoNotFound).
 		Once()
 
@@ -126,6 +135,9 @@ func TestCargoHandler_GetCargo_NotFound_Returns404(t *testing.T) {
 }
 
 func TestCargoHandler_GetCargo_Success_Returns200(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := cargomocks.NewMockService(t)
 	h := httpadapter.NewCargoHandler(svc, log)
@@ -137,7 +149,7 @@ func TestCargoHandler_GetCargo_Success_Returns200(t *testing.T) {
 
 	svc.
 		EXPECT().
-		GetByID(id).
+		GetByID(ctx, id).
 		Return(&domaincargo.Cargo{
 			ID:          id,
 			Reference:   "REF-ABC",
@@ -170,6 +182,9 @@ func TestCargoHandler_UpdateCargo_BodyNil_Returns400(t *testing.T) {
 }
 
 func TestCargoHandler_UpdateCargo_Success_Returns200(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := cargomocks.NewMockService(t)
 	h := httpadapter.NewCargoHandler(svc, log)
@@ -181,7 +196,7 @@ func TestCargoHandler_UpdateCargo_Success_Returns200(t *testing.T) {
 
 	svc.
 		EXPECT().
-		Update(id, domaincargo.UpdateRequest{
+		Update(ctx, id, domaincargo.UpdateRequest{
 			Request: domaincargo.Request{
 				Reference:   "REF-999",
 				Description: &desc,
@@ -215,6 +230,9 @@ func TestCargoHandler_UpdateCargo_Success_Returns200(t *testing.T) {
 }
 
 func TestCargoHandler_DeleteCargo_NotFound_Returns404(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := cargomocks.NewMockService(t)
 	h := httpadapter.NewCargoHandler(svc, log)
@@ -223,7 +241,7 @@ func TestCargoHandler_DeleteCargo_NotFound_Returns404(t *testing.T) {
 
 	svc.
 		EXPECT().
-		Remove(id).
+		Remove(ctx, id).
 		Return(domaincargo.ErrCargoNotFound).
 		Once()
 
@@ -235,6 +253,9 @@ func TestCargoHandler_DeleteCargo_NotFound_Returns404(t *testing.T) {
 }
 
 func TestCargoHandler_DeleteCargo_Conflict_Returns409(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := cargomocks.NewMockService(t)
 	h := httpadapter.NewCargoHandler(svc, log)
@@ -243,7 +264,7 @@ func TestCargoHandler_DeleteCargo_Conflict_Returns409(t *testing.T) {
 
 	svc.
 		EXPECT().
-		Remove(id).
+		Remove(ctx, id).
 		Return(domaincargo.ErrCargoStatusCodeMustBePending).
 		Once()
 
@@ -255,6 +276,9 @@ func TestCargoHandler_DeleteCargo_Conflict_Returns409(t *testing.T) {
 }
 
 func TestCargoHandler_DeleteCargo_Success_Returns204(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := cargomocks.NewMockService(t)
 	h := httpadapter.NewCargoHandler(svc, log)
@@ -263,7 +287,7 @@ func TestCargoHandler_DeleteCargo_Success_Returns204(t *testing.T) {
 
 	svc.
 		EXPECT().
-		Remove(id).
+		Remove(ctx, id).
 		Return(nil).
 		Once()
 
@@ -275,6 +299,9 @@ func TestCargoHandler_DeleteCargo_Success_Returns204(t *testing.T) {
 }
 
 func TestCargoHandler_GetCargos_Success_Returns200(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := cargomocks.NewMockService(t)
 	h := httpadapter.NewCargoHandler(svc, log)
@@ -300,7 +327,7 @@ func TestCargoHandler_GetCargos_Success_Returns200(t *testing.T) {
 
 	svc.
 		EXPECT().
-		Find(domaincargo.Filter{
+		Find(ctx, domaincargo.Filter{
 			Page:      &page,
 			Limit:     &limit,
 			Sort:      &sort,
@@ -330,13 +357,16 @@ func TestCargoHandler_GetCargos_Success_Returns200(t *testing.T) {
 }
 
 func TestCargoHandler_GetCargos_Error_Returns500(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := cargomocks.NewMockService(t)
 	h := httpadapter.NewCargoHandler(svc, log)
 
 	svc.
 		EXPECT().
-		Find(domaincargo.Filter{}).
+		Find(ctx, domaincargo.Filter{}).
 		Return((*domaincargo.ResponseList)(nil), errors.New("Umbrella")).
 		Once()
 

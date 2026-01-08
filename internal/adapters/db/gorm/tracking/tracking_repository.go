@@ -14,25 +14,23 @@ import (
 )
 
 type trackingRepository struct {
-	db  *gorm.DB
-	ctx context.Context
+	db *gorm.DB
 }
 
 func NewTrackingRepository(dbConn *gorm.DB) tracking.Repository {
 	return &trackingRepository{
-		db:  dbConn,
-		ctx: context.Background(),
+		db: dbConn,
 	}
 }
 
-func (r *trackingRepository) CreateTrackingAndUpdateCargoStatus(request *tracking.CreateRequest) (*tracking.Tracking, error) {
+func (r *trackingRepository) CreateTrackingAndUpdateCargoStatus(ctx context.Context, request *tracking.CreateRequest) (*tracking.Tracking, error) {
 	if request == nil {
 		return nil, errors.New("nil request")
 	}
 
 	var created *tracking.Tracking
 
-	err := r.db.WithContext(r.ctx).Transaction(func(tx *gorm.DB) error {
+	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var cargoFound cross.CargoModel
 		if err := tx.
 			Clauses(clause.Locking{Strength: "UPDATE"}).
@@ -78,13 +76,13 @@ func (r *trackingRepository) CreateTrackingAndUpdateCargoStatus(request *trackin
 	return created, nil
 }
 
-func (r *trackingRepository) Query(cargoId uuid.UUID) (*tracking.ResponseList, error) {
+func (r *trackingRepository) Query(ctx context.Context, cargoId uuid.UUID) (*tracking.ResponseList, error) {
 	if cargoId == uuid.Nil {
 		return nil, tracking.ErrCargoInvalid
 	}
 
 	var records []cross.CargoTrackingEventModel
-	err := r.db.WithContext(r.ctx).
+	err := r.db.WithContext(ctx).
 		Model(&cross.CargoTrackingEventModel{}).
 		Where("cargo_id = ? AND "+common.ActiveCondition, cargoId).
 		Order("created_at desc").
@@ -106,10 +104,10 @@ func (r *trackingRepository) Query(cargoId uuid.UUID) (*tracking.ResponseList, e
 	}, nil
 }
 
-func (r *trackingRepository) IsStatusTransitionAllowed(fromStatusCode, toStatusCode string, reasonCode *string) (bool, error) {
+func (r *trackingRepository) IsStatusTransitionAllowed(ctx context.Context, fromStatusCode, toStatusCode string, reasonCode *string) (bool, error) {
 	var count int64
 
-	err := r.db.WithContext(r.ctx).
+	err := r.db.WithContext(ctx).
 		Model(&cross.CargoStatusTransitionModel{}).
 		Where(`
 			from_status_code = ?

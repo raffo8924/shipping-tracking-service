@@ -189,7 +189,7 @@ Because transitions are stored in the database:
 ### Start API + PostgreSQL
 
 ```bash
-docker compose up --build
+docker compose down -v --remove-orphans && docker compose up --build
 ```
 In this step the project is built, execute unit test, and the database is initialized. 
 The API will be available at:
@@ -225,8 +225,7 @@ Integration tests are marked with a build tag:
 To run them manually:
 
 ```bash
-docker compose -f docker-compose.test.yml down -v --remove-orphans                                                                                                                               ✔  at 17:09:12  
-docker compose -f docker-compose.test.yml up --build --exit-code-from api
+docker compose -f docker-compose.test.yml down -v --remove-orphans  && docker compose -f docker-compose.test.yml up --build --exit-code-from api
 ```
 
 Integration tests require a running PostgreSQL instance.

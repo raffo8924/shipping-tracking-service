@@ -35,7 +35,7 @@ func (v *CargoHandler) GetCargos(ctx context.Context, request api.GetCargosReque
 		filter.ID = &id
 	}
 
-	result, err := v.service.Find(filter)
+	result, err := v.service.Find(ctx, filter)
 	if err != nil {
 		v.log.Error().
 			Err(err).
@@ -72,7 +72,7 @@ func (v *CargoHandler) CreateCargo(ctx context.Context, request api.CreateCargoR
 		},
 	}
 
-	created, err := v.service.Create(input)
+	created, err := v.service.Create(ctx, input)
 	if err != nil {
 		httpErr := MapErrorHttp(err)
 		evt := v.log.Error()
@@ -99,7 +99,7 @@ func (v *CargoHandler) CreateCargo(ctx context.Context, request api.CreateCargoR
 func (v *CargoHandler) DeleteCargo(ctx context.Context, request api.DeleteCargoRequestObject) (api.DeleteCargoResponseObject, error) {
 	id := request.CargoId
 
-	if err := v.service.Remove(id); err != nil {
+	if err := v.service.Remove(ctx, id); err != nil {
 
 		v.log.Error().
 			Err(err).
@@ -124,7 +124,7 @@ func (v *CargoHandler) DeleteCargo(ctx context.Context, request api.DeleteCargoR
 func (v *CargoHandler) GetCargo(ctx context.Context, request api.GetCargoRequestObject) (api.GetCargoResponseObject, error) {
 	id := request.CargoId
 
-	model, err := v.service.GetByID(id)
+	model, err := v.service.GetByID(ctx, id)
 	if err != nil {
 		httpErr := MapErrorHttp(err)
 
@@ -170,7 +170,7 @@ func (v *CargoHandler) UpdateCargo(ctx context.Context, request api.UpdateCargoR
 		},
 	}
 
-	updated, err := v.service.Update(id, input)
+	updated, err := v.service.Update(ctx, id, input)
 	if err != nil {
 		httpErr := MapErrorHttp(err)
 

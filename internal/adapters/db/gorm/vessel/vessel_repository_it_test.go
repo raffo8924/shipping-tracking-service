@@ -4,6 +4,7 @@
 package vessel
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -14,13 +15,16 @@ import (
 )
 
 func TestVesselRepository_Create_And_FindByID(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := common.OpenTestDB(t)
 	common.CleanDatabase(t, dbConn)
 
 	repo := NewVesselRepository(dbConn)
 
 	id := uuid.New()
-	created, err := repo.Create(&vessel.CreateRequest{
+	created, err := repo.Create(ctx, &vessel.CreateRequest{
 		ID: id,
 		Request: vessel.Request{
 			Name:       "Madrigal",
@@ -34,20 +38,23 @@ func TestVesselRepository_Create_And_FindByID(t *testing.T) {
 	require.NotNil(t, created)
 	require.Equal(t, id, created.ID)
 
-	found, err := repo.FindByID(id)
+	found, err := repo.FindByID(ctx, id)
 	require.NoError(t, err)
 	require.NotNil(t, found)
 	require.Equal(t, "Madrigal", found.Name)
 }
 
 func TestVesselRepository_FindByName_IsCaseInsensitive_AndTrimmed(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := common.OpenTestDB(t)
 	common.CleanDatabase(t, dbConn)
 
 	repo := NewVesselRepository(dbConn)
 
 	id := uuid.New()
-	_, err := repo.Create(&vessel.CreateRequest{
+	_, err := repo.Create(ctx, &vessel.CreateRequest{
 		ID: id,
 		Request: vessel.Request{
 			Name:     "Pollos Hermanos",
@@ -56,24 +63,27 @@ func TestVesselRepository_FindByName_IsCaseInsensitive_AndTrimmed(t *testing.T) 
 	})
 	require.NoError(t, err)
 
-	found, err := repo.FindByName("  poLlos HerManos ")
+	found, err := repo.FindByName(ctx, "  poLlos HerManos ")
 	require.NoError(t, err)
 	require.NotNil(t, found)
 	require.Equal(t, id, found.ID)
 
-	empty, err := repo.FindByName("   ")
+	empty, err := repo.FindByName(ctx, "   ")
 	require.NoError(t, err)
 	require.Nil(t, empty)
 }
 
 func TestVesselRepository_Update_UpdatesFields_AndUpdatedAt(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := common.OpenTestDB(t)
 	common.CleanDatabase(t, dbConn)
 
 	repo := NewVesselRepository(dbConn)
 
 	id := uuid.New()
-	_, err := repo.Create(&vessel.CreateRequest{
+	_, err := repo.Create(ctx, &vessel.CreateRequest{
 		ID: id,
 		Request: vessel.Request{
 			Name:     "Old Name",
@@ -82,7 +92,7 @@ func TestVesselRepository_Update_UpdatesFields_AndUpdatedAt(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	updated, err := repo.Update(id, &vessel.UpdateRequest{
+	updated, err := repo.Update(ctx, id, &vessel.UpdateRequest{
 		Request: vessel.Request{
 			Name:     "New Name",
 			Capacity: 20,
@@ -96,12 +106,15 @@ func TestVesselRepository_Update_UpdatesFields_AndUpdatedAt(t *testing.T) {
 }
 
 func TestVesselRepository_Update_NotFound_ReturnsNil(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := common.OpenTestDB(t)
 	common.CleanDatabase(t, dbConn)
 
 	repo := NewVesselRepository(dbConn)
 
-	res, err := repo.Update(uuid.New(), &vessel.UpdateRequest{
+	res, err := repo.Update(ctx, uuid.New(), &vessel.UpdateRequest{
 		Request: vessel.Request{Name: "X", Capacity: 1},
 	})
 	require.NoError(t, err)
@@ -109,13 +122,16 @@ func TestVesselRepository_Update_NotFound_ReturnsNil(t *testing.T) {
 }
 
 func TestVesselRepository_Delete_IsSoftDelete(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := common.OpenTestDB(t)
 	common.CleanDatabase(t, dbConn)
 
 	repo := NewVesselRepository(dbConn)
 
 	id := uuid.New()
-	_, err := repo.Create(&vessel.CreateRequest{
+	_, err := repo.Create(ctx, &vessel.CreateRequest{
 		ID: id,
 		Request: vessel.Request{
 			Name:     "To Delete",
@@ -124,25 +140,28 @@ func TestVesselRepository_Delete_IsSoftDelete(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	require.NoError(t, repo.Delete(id))
+	require.NoError(t, repo.Delete(ctx, id))
 
-	byID, err := repo.FindByID(id)
+	byID, err := repo.FindByID(ctx, id)
 	require.NoError(t, err)
 	require.Nil(t, byID)
 
-	byName, err := repo.FindByName("To Delete")
+	byName, err := repo.FindByName(ctx, "To Delete")
 	require.NoError(t, err)
 	require.Nil(t, byName)
 }
 
 func TestVesselRepository_IsUsedByCargos(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := common.OpenTestDB(t)
 	common.CleanDatabase(t, dbConn)
 
 	repo := NewVesselRepository(dbConn)
 
 	vesselID := uuid.New()
-	_, err := repo.Create(&vessel.CreateRequest{
+	_, err := repo.Create(ctx, &vessel.CreateRequest{
 		ID: vesselID,
 		Request: vessel.Request{
 			Name:     "Shein",
@@ -168,12 +187,15 @@ func TestVesselRepository_IsUsedByCargos(t *testing.T) {
 	).Error
 	require.NoError(t, err)
 
-	used, err := repo.IsUsedByCargos(vesselID)
+	used, err := repo.IsUsedByCargos(ctx, vesselID)
 	require.NoError(t, err)
 	require.True(t, used)
 }
 
 func TestVesselRepository_Query_FilterByID(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := common.OpenTestDB(t)
 	common.CleanDatabase(t, dbConn)
 
@@ -182,7 +204,7 @@ func TestVesselRepository_Query_FilterByID(t *testing.T) {
 	idA := uuid.New()
 	idB := uuid.New()
 
-	_, err := repo.Create(&vessel.CreateRequest{
+	_, err := repo.Create(ctx, &vessel.CreateRequest{
 		ID: idA,
 		Request: vessel.Request{
 			Name:     "Hooli",
@@ -191,7 +213,7 @@ func TestVesselRepository_Query_FilterByID(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	_, err = repo.Create(&vessel.CreateRequest{
+	_, err = repo.Create(ctx, &vessel.CreateRequest{
 		ID: idB,
 		Request: vessel.Request{
 			Name:     "Pied Piper",
@@ -201,7 +223,7 @@ func TestVesselRepository_Query_FilterByID(t *testing.T) {
 	require.NoError(t, err)
 
 	filter := vessel.Filter{ID: &idB}
-	res, err := repo.Query(filter)
+	res, err := repo.Query(ctx, filter)
 	require.NoError(t, err)
 	require.NotNil(t, res)
 
@@ -212,12 +234,15 @@ func TestVesselRepository_Query_FilterByID(t *testing.T) {
 }
 
 func TestVesselRepository_Query_FilterByName_CaseInsensitiveLike_AndTrim(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := common.OpenTestDB(t)
 	common.CleanDatabase(t, dbConn)
 
 	repo := NewVesselRepository(dbConn)
 
-	_, err := repo.Create(&vessel.CreateRequest{
+	_, err := repo.Create(ctx, &vessel.CreateRequest{
 		ID: uuid.New(),
 		Request: vessel.Request{
 			Name:     "Los Pollos Hermanos",
@@ -226,7 +251,7 @@ func TestVesselRepository_Query_FilterByName_CaseInsensitiveLike_AndTrim(t *test
 	})
 	require.NoError(t, err)
 
-	_, err = repo.Create(&vessel.CreateRequest{
+	_, err = repo.Create(ctx, &vessel.CreateRequest{
 		ID: uuid.New(),
 		Request: vessel.Request{
 			Name:     "Madrigal Electromotive",
@@ -235,7 +260,7 @@ func TestVesselRepository_Query_FilterByName_CaseInsensitiveLike_AndTrim(t *test
 	})
 	require.NoError(t, err)
 
-	_, err = repo.Create(&vessel.CreateRequest{
+	_, err = repo.Create(ctx, &vessel.CreateRequest{
 		ID: uuid.New(),
 		Request: vessel.Request{
 			Name:     "Vandelay Industries",
@@ -247,7 +272,7 @@ func TestVesselRepository_Query_FilterByName_CaseInsensitiveLike_AndTrim(t *test
 	name := "  poLLoS  "
 	filter := vessel.Filter{Name: &name}
 
-	res, err := repo.Query(filter)
+	res, err := repo.Query(ctx, filter)
 	require.NoError(t, err)
 	require.NotNil(t, res)
 
@@ -257,6 +282,9 @@ func TestVesselRepository_Query_FilterByName_CaseInsensitiveLike_AndTrim(t *test
 }
 
 func TestVesselRepository_Query_Pagination_DefaultCreatedAtDesc(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := common.OpenTestDB(t)
 	common.CleanDatabase(t, dbConn)
 
@@ -271,7 +299,7 @@ func TestVesselRepository_Query_Pagination_DefaultCreatedAtDesc(t *testing.T) {
 	}
 
 	for i, n := range names {
-		_, err := repo.Create(&vessel.CreateRequest{
+		_, err := repo.Create(ctx, &vessel.CreateRequest{
 			ID: uuid.New(),
 			Request: vessel.Request{
 				Name:     n,
@@ -286,7 +314,7 @@ func TestVesselRepository_Query_Pagination_DefaultCreatedAtDesc(t *testing.T) {
 
 	// Page 1
 	p1 := 1
-	res1, err := repo.Query(vessel.Filter{Page: &p1, Limit: &limit})
+	res1, err := repo.Query(ctx, vessel.Filter{Page: &p1, Limit: &limit})
 	require.NoError(t, err)
 	require.NotNil(t, res1)
 	require.Equal(t, int64(5), res1.Total)
@@ -298,7 +326,7 @@ func TestVesselRepository_Query_Pagination_DefaultCreatedAtDesc(t *testing.T) {
 
 	// Page 2
 	p2 := 2
-	res2, err := repo.Query(vessel.Filter{Page: &p2, Limit: &limit})
+	res2, err := repo.Query(ctx, vessel.Filter{Page: &p2, Limit: &limit})
 	require.NoError(t, err)
 	require.NotNil(t, res2)
 	require.Equal(t, int64(5), res2.Total)
@@ -308,7 +336,7 @@ func TestVesselRepository_Query_Pagination_DefaultCreatedAtDesc(t *testing.T) {
 
 	// Page 3
 	p3 := 3
-	res3, err := repo.Query(vessel.Filter{Page: &p3, Limit: &limit})
+	res3, err := repo.Query(ctx, vessel.Filter{Page: &p3, Limit: &limit})
 	require.NoError(t, err)
 	require.NotNil(t, res3)
 	require.Equal(t, int64(5), res3.Total)
@@ -325,6 +353,9 @@ func TestVesselRepository_Query_Pagination_DefaultCreatedAtDesc(t *testing.T) {
 }
 
 func TestVesselRepository_Query_Pagination_SortByNameAsc(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := common.OpenTestDB(t)
 	common.CleanDatabase(t, dbConn)
 
@@ -339,7 +370,7 @@ func TestVesselRepository_Query_Pagination_SortByNameAsc(t *testing.T) {
 	}
 
 	for i, n := range names {
-		_, err := repo.Create(&vessel.CreateRequest{
+		_, err := repo.Create(ctx, &vessel.CreateRequest{
 			ID: uuid.New(),
 			Request: vessel.Request{
 				Name:     n,
@@ -355,7 +386,7 @@ func TestVesselRepository_Query_Pagination_SortByNameAsc(t *testing.T) {
 	// Page 1
 	p1 := 1
 	sort := "name|asc"
-	res1, err := repo.Query(vessel.Filter{Page: &p1, Limit: &limit, Sort: &sort})
+	res1, err := repo.Query(ctx, vessel.Filter{Page: &p1, Limit: &limit, Sort: &sort})
 	require.NoError(t, err)
 	require.NotNil(t, res1)
 	require.Equal(t, int64(5), res1.Total)

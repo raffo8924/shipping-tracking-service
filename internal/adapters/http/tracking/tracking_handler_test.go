@@ -33,6 +33,7 @@ func TestChangeCargoStatus_BodyNil_Returns400(t *testing.T) {
 }
 
 func TestChangeCargoStatus_ServiceSuccess_Returns201(t *testing.T) {
+	var ctx = context.Background()
 	svc := new(mockAppTracking.MockService)
 	h := NewTrackingHandler(svc, zerolog.Nop())
 
@@ -50,7 +51,7 @@ func TestChangeCargoStatus_ServiceSuccess_Returns201(t *testing.T) {
 		Note:           note,
 	}
 
-	svc.On("Create", mock.MatchedBy(func(req domainTracking.CreateRequest) bool {
+	svc.On("Create", ctx, mock.MatchedBy(func(req domainTracking.CreateRequest) bool {
 		return req.CargoId == cargoID &&
 			req.ToStatusCode == to &&
 			req.ReasonCode == nil &&
@@ -76,13 +77,14 @@ func TestChangeCargoStatus_ServiceSuccess_Returns201(t *testing.T) {
 }
 
 func TestChangeCargoStatus_ServiceBadRequest_Returns400(t *testing.T) {
+	var ctx = context.Background()
 	svc := new(mockAppTracking.MockService)
 	h := NewTrackingHandler(svc, zerolog.Nop())
 
 	cargoID := uuid.New()
 	to := "IN_TRANSIT"
 
-	svc.On("Create", mock.Anything).Return((*domainTracking.Tracking)(nil), domainTracking.ErrCargoInvalid).Once()
+	svc.On("Create", ctx, mock.Anything).Return((*domainTracking.Tracking)(nil), domainTracking.ErrCargoInvalid).Once()
 
 	body := api.ChangeCargoStatusJSONRequestBody{ToStatusCode: to}
 	resp, err := h.ChangeCargoStatus(context.Background(), api.ChangeCargoStatusRequestObject{
@@ -99,13 +101,14 @@ func TestChangeCargoStatus_ServiceBadRequest_Returns400(t *testing.T) {
 }
 
 func TestChangeCargoStatus_ServiceNotFound_Returns404(t *testing.T) {
+	var ctx = context.Background()
 	svc := new(mockAppTracking.MockService)
 	h := NewTrackingHandler(svc, zerolog.Nop())
 
 	cargoID := uuid.New()
 	to := "IN_TRANSIT"
 
-	svc.On("Create", mock.Anything).Return((*domainTracking.Tracking)(nil), domainTracking.ErrCargoNotFound).Once()
+	svc.On("Create", ctx, mock.Anything).Return((*domainTracking.Tracking)(nil), domainTracking.ErrCargoNotFound).Once()
 
 	body := api.ChangeCargoStatusJSONRequestBody{ToStatusCode: to}
 	resp, err := h.ChangeCargoStatus(context.Background(), api.ChangeCargoStatusRequestObject{
@@ -121,13 +124,14 @@ func TestChangeCargoStatus_ServiceNotFound_Returns404(t *testing.T) {
 }
 
 func TestChangeCargoStatus_ServiceConflict_Returns409(t *testing.T) {
+	var ctx = context.Background()
 	svc := new(mockAppTracking.MockService)
 	h := NewTrackingHandler(svc, zerolog.Nop())
 
 	cargoID := uuid.New()
 	to := "DELIVERED"
 
-	svc.On("Create", mock.Anything).Return((*domainTracking.Tracking)(nil), domainTracking.ErrTrackingInvalidStatusTransition).Once()
+	svc.On("Create", ctx, mock.Anything).Return((*domainTracking.Tracking)(nil), domainTracking.ErrTrackingInvalidStatusTransition).Once()
 
 	body := api.ChangeCargoStatusJSONRequestBody{ToStatusCode: to}
 	resp, err := h.ChangeCargoStatus(context.Background(), api.ChangeCargoStatusRequestObject{
@@ -143,13 +147,14 @@ func TestChangeCargoStatus_ServiceConflict_Returns409(t *testing.T) {
 }
 
 func TestChangeCargoStatus_ServiceInternal_Returns500(t *testing.T) {
+	var ctx = context.Background()
 	svc := new(mockAppTracking.MockService)
 	h := NewTrackingHandler(svc, zerolog.Nop())
 
 	cargoID := uuid.New()
 	to := "IN_TRANSIT"
 
-	svc.On("Create", mock.Anything).Return((*domainTracking.Tracking)(nil), assertErr("boom")).Once()
+	svc.On("Create", ctx, mock.Anything).Return((*domainTracking.Tracking)(nil), assertErr("boom")).Once()
 
 	body := api.ChangeCargoStatusJSONRequestBody{ToStatusCode: to}
 	resp, err := h.ChangeCargoStatus(context.Background(), api.ChangeCargoStatusRequestObject{
@@ -165,6 +170,7 @@ func TestChangeCargoStatus_ServiceInternal_Returns500(t *testing.T) {
 }
 
 func TestGetTrackingEvent_Success_Returns200(t *testing.T) {
+	var ctx = context.Background()
 	svc := new(mockAppTracking.MockService)
 	h := NewTrackingHandler(svc, zerolog.Nop())
 
@@ -179,7 +185,7 @@ func TestGetTrackingEvent_Success_Returns200(t *testing.T) {
 		},
 	}
 
-	svc.On("Find", cargoID).Return(expected, nil).Once()
+	svc.On("Find", ctx, cargoID).Return(expected, nil).Once()
 
 	resp, err := h.GetTrackingEvent(context.Background(), api.GetTrackingEventRequestObject{CargoId: cargoID})
 	require.NoError(t, err)
@@ -191,11 +197,12 @@ func TestGetTrackingEvent_Success_Returns200(t *testing.T) {
 }
 
 func TestGetTrackingEvent_Error_Returns500(t *testing.T) {
+	var ctx = context.Background()
 	svc := new(mockAppTracking.MockService)
 	h := NewTrackingHandler(svc, zerolog.Nop())
 
 	cargoID := uuid.New()
-	svc.On("Find", cargoID).Return((*domainTracking.ResponseList)(nil), assertErr("db down")).Once()
+	svc.On("Find", ctx, cargoID).Return((*domainTracking.ResponseList)(nil), assertErr("db down")).Once()
 
 	resp, err := h.GetTrackingEvent(context.Background(), api.GetTrackingEventRequestObject{CargoId: cargoID})
 	require.NoError(t, err)

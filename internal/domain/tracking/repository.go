@@ -1,11 +1,13 @@
 package tracking
 
 import (
+	"context"
+
 	"github.com/google/uuid"
 )
 
 type Repository interface {
-	CreateTrackingAndUpdateCargoStatus(u *CreateRequest) (*Tracking, error)
-	Query(cargoId uuid.UUID) (*ResponseList, error)
-	IsStatusTransitionAllowed(fromStatusCode, toStatusCode string, reasonCode *string) (bool, error)
+	CreateTrackingAndUpdateCargoStatus(ctx context.Context, u *CreateRequest) (*Tracking, error)
+	Query(ctx context.Context, cargoId uuid.UUID) (*ResponseList, error)
+	IsStatusTransitionAllowed(ctx context.Context, fromStatusCode, toStatusCode string, reasonCode *string) (bool, error)
 }

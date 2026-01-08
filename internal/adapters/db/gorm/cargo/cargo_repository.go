@@ -14,29 +14,28 @@ import (
 )
 
 type cargoRepository struct {
-	db  *gorm.DB
-	ctx context.Context
+	db *gorm.DB
 }
 
 func NewCargoRepository(dbConn *gorm.DB) cargo.Repository {
-	return &cargoRepository{db: dbConn, ctx: context.Background()}
+	return &cargoRepository{db: dbConn}
 }
 
-func (r *cargoRepository) Create(req *cargo.CreateRequest) (*cargo.Cargo, error) {
+func (r *cargoRepository) Create(ctx context.Context, req *cargo.CreateRequest) (*cargo.Cargo, error) {
 	model := &cross.CargoModel{}
 	applyCreateRequest(model, req)
 
-	if err := r.db.WithContext(r.ctx).Create(model).Error; err != nil {
+	if err := r.db.WithContext(ctx).Create(model).Error; err != nil {
 		return nil, err
 	}
 	return toDomain(model), nil
 }
 
-func (r *cargoRepository) CreateWithInitTracking(req *cargo.CreateRequest, initStatusCode string) (*cargo.Cargo, error) {
+func (r *cargoRepository) CreateWithInitTracking(ctx context.Context, req *cargo.CreateRequest, initStatusCode string) (*cargo.Cargo, error) {
 	model := &cross.CargoModel{}
 	applyCreateRequest(model, req)
 
-	err := r.db.WithContext(r.ctx).Transaction(func(tx *gorm.DB) error {
+	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if err := tx.Create(model).Error; err != nil {
 			return err
 		}
@@ -87,9 +86,9 @@ func (r *cargoRepository) CreateWithInitTracking(req *cargo.CreateRequest, initS
 	return toDomain(model), nil
 }
 
-func (r *cargoRepository) Update(id uuid.UUID, req *cargo.UpdateRequest) (*cargo.Cargo, error) {
+func (r *cargoRepository) Update(ctx context.Context, id uuid.UUID, req *cargo.UpdateRequest) (*cargo.Cargo, error) {
 	var model cross.CargoModel
-	if err := r.db.WithContext(r.ctx).
+	if err := r.db.WithContext(ctx).
 		Where(common.IdCondition+" AND "+common.ActiveCondition, id).
 		First(&model).Error; err != nil {
 
@@ -104,16 +103,16 @@ func (r *cargoRepository) Update(id uuid.UUID, req *cargo.UpdateRequest) (*cargo
 	now := time.Now()
 	model.UpdatedAt = &now
 
-	if err := r.db.WithContext(r.ctx).Save(&model).Error; err != nil {
+	if err := r.db.WithContext(ctx).Save(&model).Error; err != nil {
 		return nil, err
 	}
 
 	return toDomain(&model), nil
 }
 
-func (r *cargoRepository) FindByID(id uuid.UUID) (*cargo.Cargo, error) {
+func (r *cargoRepository) FindByID(ctx context.Context, id uuid.UUID) (*cargo.Cargo, error) {
 	var model cross.CargoModel
-	if err := r.db.WithContext(r.ctx).
+	if err := r.db.WithContext(ctx).
 		Where(common.IdCondition+" AND "+common.ActiveCondition, id).
 		First(&model).Error; err != nil {
 
@@ -125,14 +124,14 @@ func (r *cargoRepository) FindByID(id uuid.UUID) (*cargo.Cargo, error) {
 	return toDomain(&model), nil
 }
 
-func (r *cargoRepository) FindByReference(reference string) (*cargo.Cargo, error) {
+func (r *cargoRepository) FindByReference(ctx context.Context, reference string) (*cargo.Cargo, error) {
 	ref := strings.TrimSpace(reference)
 	if ref == "" {
 		return nil, nil
 	}
 
 	var model cross.CargoModel
-	if err := r.db.WithContext(r.ctx).
+	if err := r.db.WithContext(ctx).
 		Where(common.ActiveCondition+" AND lower(reference) = lower(?)", ref).
 		First(&model).Error; err != nil {
 
@@ -145,8 +144,8 @@ func (r *cargoRepository) FindByReference(reference string) (*cargo.Cargo, error
 	return toDomain(&model), nil
 }
 
-func (r *cargoRepository) Query(filter cargo.Filter) (*cargo.ResponseList, error) {
-	query := r.db.WithContext(r.ctx).
+func (r *cargoRepository) Query(ctx context.Context, filter cargo.Filter) (*cargo.ResponseList, error) {
+	query := r.db.WithContext(ctx).
 		Model(&cross.CargoModel{}).
 		Where(common.ActiveCondition)
 
@@ -210,9 +209,9 @@ func (r *cargoRepository) Query(filter cargo.Filter) (*cargo.ResponseList, error
 	}, nil
 }
 
-func (r *cargoRepository) Delete(id uuid.UUID) error {
+func (r *cargoRepository) Delete(ctx context.Context, id uuid.UUID) error {
 	now := time.Now()
-	res := r.db.WithContext(r.ctx).
+	res := r.db.WithContext(ctx).
 		Model(&cross.CargoModel{}).
 		Where(common.IdCondition+" AND "+common.ActiveCondition, id).
 		Updates(map[string]any{

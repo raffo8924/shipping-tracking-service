@@ -4,6 +4,7 @@
 package cargo
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -17,6 +18,9 @@ import (
 )
 
 func TestCargoRepository_Create_And_FindByID(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := testcommon.OpenTestDB(t)
 	testcommon.CleanDatabase(t, dbConn)
 
@@ -25,7 +29,7 @@ func TestCargoRepository_Create_And_FindByID(t *testing.T) {
 	vesselID := createVesselFixture(t, dbConn, "Vandelay Industries", 1000)
 
 	id := uuid.New()
-	created, err := repo.CreateWithInitTracking(&domainCargo.CreateRequest{
+	created, err := repo.CreateWithInitTracking(ctx, &domainCargo.CreateRequest{
 		ID: id,
 		Request: domainCargo.Request{
 			Reference:   "REF-1000",
@@ -36,20 +40,23 @@ func TestCargoRepository_Create_And_FindByID(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, created)
 
-	found, err := repo.FindByID(id)
+	found, err := repo.FindByID(ctx, id)
 	require.NoError(t, err)
 	require.NotNil(t, found)
 	require.NotNil(t, found.StatusCode)
 	require.Equal(t, found.StatusCode, ptr(common.InitStatusCode))
 	require.Equal(t, "REF-1000", found.Reference)
 
-	responseList, err := repoTracking.Query(id)
+	responseList, err := repoTracking.Query(ctx, id)
 	require.NoError(t, err)
 	require.Len(t, responseList.Items, 1)
 	require.Equal(t, responseList.Items[0].ToStatusCode, common.InitStatusCode)
 }
 
 func TestCargoRepository_FindByReference_IsCaseInsensitive_AndTrimmed(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := testcommon.OpenTestDB(t)
 	testcommon.CleanDatabase(t, dbConn)
 
@@ -57,7 +64,7 @@ func TestCargoRepository_FindByReference_IsCaseInsensitive_AndTrimmed(t *testing
 	vesselID := createVesselFixture(t, dbConn, "Hooli Shipping", 2000)
 
 	id := uuid.New()
-	_, err := repo.Create(&domainCargo.CreateRequest{
+	_, err := repo.Create(ctx, &domainCargo.CreateRequest{
 		ID: id,
 		Request: domainCargo.Request{
 			Reference:   "REF-POLLOS-001",
@@ -67,17 +74,20 @@ func TestCargoRepository_FindByReference_IsCaseInsensitive_AndTrimmed(t *testing
 	})
 	require.NoError(t, err)
 
-	found, err := repo.FindByReference("  ref-poLLoS-001  ")
+	found, err := repo.FindByReference(ctx, "  ref-poLLoS-001  ")
 	require.NoError(t, err)
 	require.NotNil(t, found)
 	require.Equal(t, id, found.ID)
 
-	empty, err := repo.FindByReference("   ")
+	empty, err := repo.FindByReference(ctx, "   ")
 	require.NoError(t, err)
 	require.Nil(t, empty)
 }
 
 func TestCargoRepository_Update_UpdatesFields_AndUpdatedAt(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := testcommon.OpenTestDB(t)
 	testcommon.CleanDatabase(t, dbConn)
 
@@ -87,7 +97,7 @@ func TestCargoRepository_Update_UpdatesFields_AndUpdatedAt(t *testing.T) {
 	vesselNew := createVesselFixture(t, dbConn, "New Vessel Co.", 20)
 
 	id := uuid.New()
-	created, err := repo.Create(&domainCargo.CreateRequest{
+	created, err := repo.Create(ctx, &domainCargo.CreateRequest{
 		ID: id,
 		Request: domainCargo.Request{
 			Reference:   "REF-OLD",
@@ -102,7 +112,7 @@ func TestCargoRepository_Update_UpdatesFields_AndUpdatedAt(t *testing.T) {
 
 	time.Sleep(2 * time.Millisecond)
 
-	updated, err := repo.Update(id, &domainCargo.UpdateRequest{
+	updated, err := repo.Update(ctx, id, &domainCargo.UpdateRequest{
 		Request: domainCargo.Request{
 			Reference:   "REF-NEW",
 			Description: ptr("New description"),
@@ -124,13 +134,16 @@ func TestCargoRepository_Update_UpdatesFields_AndUpdatedAt(t *testing.T) {
 }
 
 func TestCargoRepository_Update_NotFound_ReturnsNil(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := testcommon.OpenTestDB(t)
 	testcommon.CleanDatabase(t, dbConn)
 
 	repo := NewCargoRepository(dbConn)
 	vesselID := createVesselFixture(t, dbConn, "Ghost Vessel Inc.", 1)
 
-	res, err := repo.Update(uuid.New(), &domainCargo.UpdateRequest{
+	res, err := repo.Update(ctx, uuid.New(), &domainCargo.UpdateRequest{
 		Request: domainCargo.Request{
 			Reference:   "X",
 			Description: ptr("Does not matter"),
@@ -142,6 +155,9 @@ func TestCargoRepository_Update_NotFound_ReturnsNil(t *testing.T) {
 }
 
 func TestCargoRepository_Delete_IsSoftDelete(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := testcommon.OpenTestDB(t)
 	testcommon.CleanDatabase(t, dbConn)
 
@@ -149,7 +165,7 @@ func TestCargoRepository_Delete_IsSoftDelete(t *testing.T) {
 	vesselID := createVesselFixture(t, dbConn, "Delete Vessel LLC", 5)
 
 	id := uuid.New()
-	_, err := repo.Create(&domainCargo.CreateRequest{
+	_, err := repo.Create(ctx, &domainCargo.CreateRequest{
 		ID: id,
 		Request: domainCargo.Request{
 			Reference:   "REF-DEL",
@@ -159,18 +175,21 @@ func TestCargoRepository_Delete_IsSoftDelete(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	require.NoError(t, repo.Delete(id))
+	require.NoError(t, repo.Delete(ctx, id))
 
-	byID, err := repo.FindByID(id)
+	byID, err := repo.FindByID(ctx, id)
 	require.NoError(t, err)
 	require.Nil(t, byID)
 
-	byRef, err := repo.FindByReference("REF-DEL")
+	byRef, err := repo.FindByReference(ctx, "REF-DEL")
 	require.NoError(t, err)
 	require.Nil(t, byRef)
 }
 
 func TestCargoRepository_Query_FilterByID(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := testcommon.OpenTestDB(t)
 	testcommon.CleanDatabase(t, dbConn)
 
@@ -182,7 +201,7 @@ func TestCargoRepository_Query_FilterByID(t *testing.T) {
 	idA := uuid.New()
 	idB := uuid.New()
 
-	_, err := repo.Create(&domainCargo.CreateRequest{
+	_, err := repo.Create(ctx, &domainCargo.CreateRequest{
 		ID: idA,
 		Request: domainCargo.Request{
 			Reference:   "REF-HOOLI",
@@ -192,7 +211,7 @@ func TestCargoRepository_Query_FilterByID(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	_, err = repo.Create(&domainCargo.CreateRequest{
+	_, err = repo.Create(ctx, &domainCargo.CreateRequest{
 		ID: idB,
 		Request: domainCargo.Request{
 			Reference:   "REF-PIED-PIPER",
@@ -203,7 +222,7 @@ func TestCargoRepository_Query_FilterByID(t *testing.T) {
 	require.NoError(t, err)
 
 	filter := domainCargo.Filter{ID: &idB}
-	res, err := repo.Query(filter)
+	res, err := repo.Query(ctx, filter)
 	require.NoError(t, err)
 	require.NotNil(t, res)
 	require.Equal(t, int64(1), res.Total)
@@ -212,13 +231,16 @@ func TestCargoRepository_Query_FilterByID(t *testing.T) {
 }
 
 func TestCargoRepository_Query_FilterByReference_CaseInsensitiveLike_AndTrim(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := testcommon.OpenTestDB(t)
 	testcommon.CleanDatabase(t, dbConn)
 
 	repo := NewCargoRepository(dbConn)
 	vesselID := createVesselFixture(t, dbConn, "Madrigal Shipping", 99)
 
-	_, err := repo.Create(&domainCargo.CreateRequest{
+	_, err := repo.Create(ctx, &domainCargo.CreateRequest{
 		ID: uuid.New(),
 		Request: domainCargo.Request{
 			Reference:   "REF-LOS-POLLOS-001",
@@ -228,7 +250,7 @@ func TestCargoRepository_Query_FilterByReference_CaseInsensitiveLike_AndTrim(t *
 	})
 	require.NoError(t, err)
 
-	_, err = repo.Create(&domainCargo.CreateRequest{
+	_, err = repo.Create(ctx, &domainCargo.CreateRequest{
 		ID: uuid.New(),
 		Request: domainCargo.Request{
 			Reference:   "REF-MADRIGAL-999",
@@ -241,7 +263,7 @@ func TestCargoRepository_Query_FilterByReference_CaseInsensitiveLike_AndTrim(t *
 	ref := "  poLLoS  "
 	filter := domainCargo.Filter{Reference: &ref}
 
-	res, err := repo.Query(filter)
+	res, err := repo.Query(ctx, filter)
 	require.NoError(t, err)
 	require.NotNil(t, res)
 	require.Equal(t, int64(1), res.Total)
@@ -250,6 +272,9 @@ func TestCargoRepository_Query_FilterByReference_CaseInsensitiveLike_AndTrim(t *
 }
 
 func TestCargoRepository_Query_FilterByVesselID(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := testcommon.OpenTestDB(t)
 	testcommon.CleanDatabase(t, dbConn)
 
@@ -258,7 +283,7 @@ func TestCargoRepository_Query_FilterByVesselID(t *testing.T) {
 	vesselA := createVesselFixture(t, dbConn, "Wayne Enterprises", 1)
 	vesselB := createVesselFixture(t, dbConn, "Stark Industries", 2)
 
-	_, err := repo.Create(&domainCargo.CreateRequest{
+	_, err := repo.Create(ctx, &domainCargo.CreateRequest{
 		ID: uuid.New(),
 		Request: domainCargo.Request{
 			Reference:   "REF-A1",
@@ -268,7 +293,7 @@ func TestCargoRepository_Query_FilterByVesselID(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	_, err = repo.Create(&domainCargo.CreateRequest{
+	_, err = repo.Create(ctx, &domainCargo.CreateRequest{
 		ID: uuid.New(),
 		Request: domainCargo.Request{
 			Reference:   "REF-B1",
@@ -279,7 +304,7 @@ func TestCargoRepository_Query_FilterByVesselID(t *testing.T) {
 	require.NoError(t, err)
 
 	filter := domainCargo.Filter{VesselID: &vesselA}
-	res, err := repo.Query(filter)
+	res, err := repo.Query(ctx, filter)
 	require.NoError(t, err)
 	require.NotNil(t, res)
 	require.Equal(t, int64(1), res.Total)
@@ -288,6 +313,9 @@ func TestCargoRepository_Query_FilterByVesselID(t *testing.T) {
 }
 
 func TestCargoRepository_Query_Pagination_DefaultCreatedAtDesc(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := testcommon.OpenTestDB(t)
 	testcommon.CleanDatabase(t, dbConn)
 
@@ -297,7 +325,7 @@ func TestCargoRepository_Query_Pagination_DefaultCreatedAtDesc(t *testing.T) {
 	refs := []string{"REF-SHEIN-001", "REF-AMAZON-002", "REF-TESLA-003", "REF-ACME-004", "REF-WAYNE-005"}
 
 	for i, r := range refs {
-		_, err := repo.Create(&domainCargo.CreateRequest{
+		_, err := repo.Create(ctx, &domainCargo.CreateRequest{
 			ID: uuid.New(),
 			Request: domainCargo.Request{
 				Reference:   r,
@@ -312,7 +340,7 @@ func TestCargoRepository_Query_Pagination_DefaultCreatedAtDesc(t *testing.T) {
 	limit := 2
 	p1 := 1
 
-	res1, err := repo.Query(domainCargo.Filter{Page: &p1, Limit: &limit})
+	res1, err := repo.Query(ctx, domainCargo.Filter{Page: &p1, Limit: &limit})
 	require.NoError(t, err)
 	require.NotNil(t, res1)
 	require.Equal(t, int64(5), res1.Total)
@@ -321,6 +349,9 @@ func TestCargoRepository_Query_Pagination_DefaultCreatedAtDesc(t *testing.T) {
 }
 
 func TestCargoRepository_Query_Pagination_SortByReferenceAsc(t *testing.T) {
+
+	var ctx = context.Background()
+
 	dbConn := testcommon.OpenTestDB(t)
 	testcommon.CleanDatabase(t, dbConn)
 
@@ -330,7 +361,7 @@ func TestCargoRepository_Query_Pagination_SortByReferenceAsc(t *testing.T) {
 	refs := []string{"REF-ZZZ", "REF-AAA", "REF-MMM", "REF-BBB", "REF-CCC"}
 
 	for i, r := range refs {
-		_, err := repo.Create(&domainCargo.CreateRequest{
+		_, err := repo.Create(ctx, &domainCargo.CreateRequest{
 			ID: uuid.New(),
 			Request: domainCargo.Request{
 				Reference:   r,
@@ -346,7 +377,7 @@ func TestCargoRepository_Query_Pagination_SortByReferenceAsc(t *testing.T) {
 	p1 := 1
 	sort := "reference|asc"
 
-	res1, err := repo.Query(domainCargo.Filter{Page: &p1, Limit: &limit, Sort: &sort})
+	res1, err := repo.Query(ctx, domainCargo.Filter{Page: &p1, Limit: &limit, Sort: &sort})
 	require.NoError(t, err)
 	require.NotNil(t, res1)
 	require.Len(t, res1.Items, 2)

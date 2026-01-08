@@ -31,6 +31,9 @@ func TestVesselHandler_CreateVessel_BodyNil_Returns400(t *testing.T) {
 }
 
 func TestVesselHandler_CreateVessel_Success_Returns201(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := vesselmocks.NewMockService(t)
 	h := httpadapter.NewVesselHandler(svc, log)
@@ -40,7 +43,7 @@ func TestVesselHandler_CreateVessel_Success_Returns201(t *testing.T) {
 
 	svc.
 		EXPECT().
-		Create(domainvessel.CreateRequest{
+		Create(ctx, domainvessel.CreateRequest{
 			Request: domainvessel.Request{
 				Name:     "Madrigal",
 				Capacity: 100,
@@ -70,13 +73,16 @@ func TestVesselHandler_CreateVessel_Success_Returns201(t *testing.T) {
 }
 
 func TestVesselHandler_CreateVessel_DomainValidation_Returns400(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := vesselmocks.NewMockService(t)
 	h := httpadapter.NewVesselHandler(svc, log)
 
 	svc.
 		EXPECT().
-		Create(domainvessel.CreateRequest{
+		Create(ctx, domainvessel.CreateRequest{
 			Request: domainvessel.Request{
 				Name:     "",
 				Capacity: 10,
@@ -96,6 +102,9 @@ func TestVesselHandler_CreateVessel_DomainValidation_Returns400(t *testing.T) {
 }
 
 func TestVesselHandler_GetVessel_NotFound_Returns404(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := vesselmocks.NewMockService(t)
 	h := httpadapter.NewVesselHandler(svc, log)
@@ -104,7 +113,7 @@ func TestVesselHandler_GetVessel_NotFound_Returns404(t *testing.T) {
 
 	svc.
 		EXPECT().
-		GetByID(id).
+		GetByID(ctx, id).
 		Return((*domainvessel.Vessel)(nil), domainvessel.ErrVesselNotFound).
 		Once()
 
@@ -117,6 +126,9 @@ func TestVesselHandler_GetVessel_NotFound_Returns404(t *testing.T) {
 }
 
 func TestVesselHandler_GetVessel_Success_Returns200(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := vesselmocks.NewMockService(t)
 	h := httpadapter.NewVesselHandler(svc, log)
@@ -126,7 +138,7 @@ func TestVesselHandler_GetVessel_Success_Returns200(t *testing.T) {
 
 	svc.
 		EXPECT().
-		GetByID(id).
+		GetByID(ctx, id).
 		Return(&domainvessel.Vessel{
 			ID:        id,
 			Name:      "Madrigal",
@@ -158,6 +170,9 @@ func TestVesselHandler_UpdateVessel_BodyNil_Returns400(t *testing.T) {
 }
 
 func TestVesselHandler_UpdateVessel_Success_Returns200(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := vesselmocks.NewMockService(t)
 	h := httpadapter.NewVesselHandler(svc, log)
@@ -167,7 +182,7 @@ func TestVesselHandler_UpdateVessel_Success_Returns200(t *testing.T) {
 
 	svc.
 		EXPECT().
-		Update(id, domainvessel.UpdateRequest{
+		Update(ctx, id, domainvessel.UpdateRequest{
 			Request: domainvessel.Request{
 				Name:     "Madrigal",
 				Capacity: 200,
@@ -195,6 +210,9 @@ func TestVesselHandler_UpdateVessel_Success_Returns200(t *testing.T) {
 }
 
 func TestVesselHandler_DeleteVessel_NotFound_Returns404(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := vesselmocks.NewMockService(t)
 	h := httpadapter.NewVesselHandler(svc, log)
@@ -203,7 +221,7 @@ func TestVesselHandler_DeleteVessel_NotFound_Returns404(t *testing.T) {
 
 	svc.
 		EXPECT().
-		Remove(id).
+		Remove(ctx, id).
 		Return(domainvessel.ErrVesselNotFound).
 		Once()
 
@@ -215,6 +233,9 @@ func TestVesselHandler_DeleteVessel_NotFound_Returns404(t *testing.T) {
 }
 
 func TestVesselHandler_DeleteVessel_InUse_Returns409(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := vesselmocks.NewMockService(t)
 	h := httpadapter.NewVesselHandler(svc, log)
@@ -223,7 +244,7 @@ func TestVesselHandler_DeleteVessel_InUse_Returns409(t *testing.T) {
 
 	svc.
 		EXPECT().
-		Remove(id).
+		Remove(ctx, id).
 		Return(domainvessel.ErrVesselInUse).
 		Once()
 
@@ -235,6 +256,9 @@ func TestVesselHandler_DeleteVessel_InUse_Returns409(t *testing.T) {
 }
 
 func TestVesselHandler_DeleteVessel_Success_Returns204(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := vesselmocks.NewMockService(t)
 	h := httpadapter.NewVesselHandler(svc, log)
@@ -243,7 +267,7 @@ func TestVesselHandler_DeleteVessel_Success_Returns204(t *testing.T) {
 
 	svc.
 		EXPECT().
-		Remove(id).
+		Remove(ctx, id).
 		Return(nil).
 		Once()
 
@@ -255,6 +279,9 @@ func TestVesselHandler_DeleteVessel_Success_Returns204(t *testing.T) {
 }
 
 func TestVesselHandler_GetVessels_Success_Returns200(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := vesselmocks.NewMockService(t)
 	h := httpadapter.NewVesselHandler(svc, log)
@@ -279,7 +306,7 @@ func TestVesselHandler_GetVessels_Success_Returns200(t *testing.T) {
 
 	svc.
 		EXPECT().
-		Find(domainvessel.Filter{
+		Find(ctx, domainvessel.Filter{
 			Page:  &page,
 			Limit: &limit,
 			Sort:  &sort,
@@ -307,13 +334,16 @@ func TestVesselHandler_GetVessels_Success_Returns200(t *testing.T) {
 }
 
 func TestVesselHandler_GetVessels_Error_Returns500(t *testing.T) {
+
+	var ctx = context.Background()
+
 	log := zerolog.Nop()
 	svc := vesselmocks.NewMockService(t)
 	h := httpadapter.NewVesselHandler(svc, log)
 
 	svc.
 		EXPECT().
-		Find(domainvessel.Filter{}).
+		Find(ctx, domainvessel.Filter{}).
 		Return((*domainvessel.ResponseList)(nil), errors.New("Umbrella")).
 		Once()
 

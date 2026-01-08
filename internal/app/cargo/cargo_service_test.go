@@ -1,6 +1,7 @@
 package cargo_test
 
 import (
+	"context"
 	"errors"
 	"testing"
 
@@ -23,9 +24,10 @@ import (
 func TestCargoService_Create_InvalidReference(t *testing.T) {
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
+	var testCtx = context.Background()
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
 
-	_, err := svc.Create(domaincargo.CreateRequest{
+	_, err := svc.Create(testCtx, domaincargo.CreateRequest{
 		Request: domaincargo.Request{
 			Reference: "   ",
 			VesselID:  uuid.New(),
@@ -41,12 +43,15 @@ func TestCargoService_Create_InvalidReference(t *testing.T) {
 }
 
 func TestCargoService_Create_InvalidDescription(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
 
 	desc := "   "
-	_, err := svc.Create(domaincargo.CreateRequest{
+	_, err := svc.Create(ctx, domaincargo.CreateRequest{
 		Request: domaincargo.Request{
 			Reference:   "REF-1",
 			Description: &desc,
@@ -63,11 +68,14 @@ func TestCargoService_Create_InvalidDescription(t *testing.T) {
 }
 
 func TestCargoService_Create_InvalidVesselId(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
 
-	_, err := svc.Create(domaincargo.CreateRequest{
+	_, err := svc.Create(ctx, domaincargo.CreateRequest{
 		Request: domaincargo.Request{
 			Reference: "REF-1",
 			VesselID:  uuid.Nil,
@@ -83,6 +91,9 @@ func TestCargoService_Create_InvalidVesselId(t *testing.T) {
 }
 
 func TestCargoService_Create_VesselRepoError_ReturnsError(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -91,11 +102,11 @@ func TestCargoService_Create_VesselRepoError_ReturnsError(t *testing.T) {
 	expectedErr := errors.New("db error")
 
 	repoVessel.
-		On("FindByID", vID).
+		On("FindByID", ctx, vID).
 		Return((*domainvessel.Vessel)(nil), expectedErr).
 		Once()
 
-	_, err := svc.Create(domaincargo.CreateRequest{
+	_, err := svc.Create(ctx, domaincargo.CreateRequest{
 		Request: domaincargo.Request{
 			Reference: "REF-1",
 			VesselID:  vID,
@@ -110,6 +121,9 @@ func TestCargoService_Create_VesselRepoError_ReturnsError(t *testing.T) {
 }
 
 func TestCargoService_Create_VesselNotFound_ReturnsDomainError(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -117,11 +131,11 @@ func TestCargoService_Create_VesselNotFound_ReturnsDomainError(t *testing.T) {
 	vID := uuid.New()
 
 	repoVessel.
-		On("FindByID", vID).
+		On("FindByID", ctx, vID).
 		Return((*domainvessel.Vessel)(nil), nil).
 		Once()
 
-	_, err := svc.Create(domaincargo.CreateRequest{
+	_, err := svc.Create(ctx, domaincargo.CreateRequest{
 		Request: domaincargo.Request{
 			Reference: "REF-1",
 			VesselID:  vID,
@@ -137,6 +151,9 @@ func TestCargoService_Create_VesselNotFound_ReturnsDomainError(t *testing.T) {
 }
 
 func TestCargoService_Create_FindByReferenceRepoError_ReturnsError(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -145,16 +162,16 @@ func TestCargoService_Create_FindByReferenceRepoError_ReturnsError(t *testing.T)
 	expectedErr := errors.New("db error")
 
 	repoVessel.
-		On("FindByID", vID).
+		On("FindByID", ctx, vID).
 		Return(&domainvessel.Vessel{ID: vID}, nil).
 		Once()
 
 	repoCargo.
-		On("FindByReference", "REF-1").
+		On("FindByReference", ctx, "REF-1").
 		Return((*domaincargo.Cargo)(nil), expectedErr).
 		Once()
 
-	_, err := svc.Create(domaincargo.CreateRequest{
+	_, err := svc.Create(ctx, domaincargo.CreateRequest{
 		Request: domaincargo.Request{
 			Reference: "REF-1",
 			VesselID:  vID,
@@ -168,6 +185,9 @@ func TestCargoService_Create_FindByReferenceRepoError_ReturnsError(t *testing.T)
 }
 
 func TestCargoService_Create_ReferenceAlreadyExists(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -175,16 +195,16 @@ func TestCargoService_Create_ReferenceAlreadyExists(t *testing.T) {
 	vID := uuid.New()
 
 	repoVessel.
-		On("FindByID", vID).
+		On("FindByID", ctx, vID).
 		Return(&domainvessel.Vessel{ID: vID}, nil).
 		Once()
 
 	repoCargo.
-		On("FindByReference", "REF-1").
+		On("FindByReference", ctx, "REF-1").
 		Return(&domaincargo.Cargo{ID: uuid.New(), Reference: "REF-1"}, nil).
 		Once()
 
-	_, err := svc.Create(domaincargo.CreateRequest{
+	_, err := svc.Create(ctx, domaincargo.CreateRequest{
 		Request: domaincargo.Request{
 			Reference: "REF-1",
 			VesselID:  vID,
@@ -200,6 +220,9 @@ func TestCargoService_Create_ReferenceAlreadyExists(t *testing.T) {
 }
 
 func TestCargoService_Create_Success_TrimsReference_SetsStatus_WithInitStatusCode(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -207,12 +230,12 @@ func TestCargoService_Create_Success_TrimsReference_SetsStatus_WithInitStatusCod
 	vID := uuid.New()
 
 	repoVessel.
-		On("FindByID", vID).
+		On("FindByID", ctx, vID).
 		Return(&domainvessel.Vessel{ID: vID}, nil).
 		Once()
 
 	repoCargo.
-		On("FindByReference", "REF-1").
+		On("FindByReference", ctx, "REF-1").
 		Return((*domaincargo.Cargo)(nil), nil).
 		Once()
 
@@ -224,7 +247,7 @@ func TestCargoService_Create_Success_TrimsReference_SetsStatus_WithInitStatusCod
 	}
 
 	repoCargo.
-		On("CreateWithInitTracking", mock.MatchedBy(func(req *domaincargo.CreateRequest) bool {
+		On("CreateWithInitTracking", ctx, mock.MatchedBy(func(req *domaincargo.CreateRequest) bool {
 			if req == nil {
 				return false
 			}
@@ -239,7 +262,7 @@ func TestCargoService_Create_Success_TrimsReference_SetsStatus_WithInitStatusCod
 		Return(expected, nil).
 		Once()
 
-	created, err := svc.Create(domaincargo.CreateRequest{
+	created, err := svc.Create(ctx, domaincargo.CreateRequest{
 		Request: domaincargo.Request{
 			Reference: "  REF-1  ",
 			VesselID:  vID,
@@ -260,13 +283,16 @@ func TestCargoService_Create_Success_TrimsReference_SetsStatus_WithInitStatusCod
 // ----------------------
 
 func TestCargoService_Update_InvalidReference(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
 
 	id := uuid.New()
 
-	_, err := svc.Update(id, domaincargo.UpdateRequest{
+	_, err := svc.Update(ctx, id, domaincargo.UpdateRequest{
 		Request: domaincargo.Request{
 			Reference: "   ",
 			VesselID:  uuid.New(),
@@ -283,6 +309,9 @@ func TestCargoService_Update_InvalidReference(t *testing.T) {
 }
 
 func TestCargoService_Update_InvalidDescription(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -290,7 +319,7 @@ func TestCargoService_Update_InvalidDescription(t *testing.T) {
 	id := uuid.New()
 	desc := "   "
 
-	_, err := svc.Update(id, domaincargo.UpdateRequest{
+	_, err := svc.Update(ctx, id, domaincargo.UpdateRequest{
 		Request: domaincargo.Request{
 			Reference:   "REF-1",
 			Description: &desc,
@@ -308,13 +337,16 @@ func TestCargoService_Update_InvalidDescription(t *testing.T) {
 }
 
 func TestCargoService_Update_InvalidVesselId(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
 
 	id := uuid.New()
 
-	_, err := svc.Update(id, domaincargo.UpdateRequest{
+	_, err := svc.Update(ctx, id, domaincargo.UpdateRequest{
 		Request: domaincargo.Request{
 			Reference: "REF-1",
 			VesselID:  uuid.Nil,
@@ -331,6 +363,9 @@ func TestCargoService_Update_InvalidVesselId(t *testing.T) {
 }
 
 func TestCargoService_Update_FindByIDRepoError_ReturnsError(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -339,11 +374,11 @@ func TestCargoService_Update_FindByIDRepoError_ReturnsError(t *testing.T) {
 	expectedErr := errors.New("db error")
 
 	repoCargo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return((*domaincargo.Cargo)(nil), expectedErr).
 		Once()
 
-	_, err := svc.Update(id, domaincargo.UpdateRequest{
+	_, err := svc.Update(ctx, id, domaincargo.UpdateRequest{
 		Request: domaincargo.Request{
 			Reference: "REF-1",
 			VesselID:  uuid.New(),
@@ -359,6 +394,9 @@ func TestCargoService_Update_FindByIDRepoError_ReturnsError(t *testing.T) {
 }
 
 func TestCargoService_Update_NotFound_ReturnsDomainNotFound(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -366,11 +404,11 @@ func TestCargoService_Update_NotFound_ReturnsDomainNotFound(t *testing.T) {
 	id := uuid.New()
 
 	repoCargo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return((*domaincargo.Cargo)(nil), nil).
 		Once()
 
-	_, err := svc.Update(id, domaincargo.UpdateRequest{
+	_, err := svc.Update(ctx, id, domaincargo.UpdateRequest{
 		Request: domaincargo.Request{
 			Reference: "REF-1",
 			VesselID:  uuid.New(),
@@ -387,6 +425,9 @@ func TestCargoService_Update_NotFound_ReturnsDomainNotFound(t *testing.T) {
 }
 
 func TestCargoService_Update_ReferenceAlreadyUsedByAnotherCargo_ReturnsConflict(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -396,16 +437,16 @@ func TestCargoService_Update_ReferenceAlreadyUsedByAnotherCargo_ReturnsConflict(
 	vID := uuid.New()
 
 	repoCargo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return(&domaincargo.Cargo{ID: id, Reference: "OLD", VesselID: vID}, nil).
 		Once()
 
 	repoCargo.
-		On("FindByReference", "REF-1").
+		On("FindByReference", ctx, "REF-1").
 		Return(&domaincargo.Cargo{ID: otherID, Reference: "REF-1"}, nil).
 		Once()
 
-	_, err := svc.Update(id, domaincargo.UpdateRequest{
+	_, err := svc.Update(ctx, id, domaincargo.UpdateRequest{
 		Request: domaincargo.Request{
 			Reference: "REF-1",
 			VesselID:  vID,
@@ -421,6 +462,9 @@ func TestCargoService_Update_ReferenceAlreadyUsedByAnotherCargo_ReturnsConflict(
 }
 
 func TestCargoService_Update_SameReferenceAsItself_DoesNotCheckUniqueness(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -429,14 +473,14 @@ func TestCargoService_Update_SameReferenceAsItself_DoesNotCheckUniqueness(t *tes
 	vID := uuid.New()
 
 	repoCargo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return(&domaincargo.Cargo{ID: id, Reference: "REF-1", VesselID: vID}, nil).
 		Once()
 
 	updatedModel := &domaincargo.Cargo{ID: id, Reference: "REF-1", VesselID: vID}
 
 	repoCargo.
-		On("Update", id, mock.MatchedBy(func(req *domaincargo.UpdateRequest) bool {
+		On("Update", ctx, id, mock.MatchedBy(func(req *domaincargo.UpdateRequest) bool {
 			if req == nil {
 				return false
 			}
@@ -445,7 +489,7 @@ func TestCargoService_Update_SameReferenceAsItself_DoesNotCheckUniqueness(t *tes
 		Return(updatedModel, nil).
 		Once()
 
-	updated, err := svc.Update(id, domaincargo.UpdateRequest{
+	updated, err := svc.Update(ctx, id, domaincargo.UpdateRequest{
 		Request: domaincargo.Request{
 			Reference: "  REF-1  ",
 			VesselID:  vID,
@@ -461,6 +505,9 @@ func TestCargoService_Update_SameReferenceAsItself_DoesNotCheckUniqueness(t *tes
 }
 
 func TestCargoService_Update_ChangesVessel_VesselNotFound_ReturnsDomainError(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -470,16 +517,16 @@ func TestCargoService_Update_ChangesVessel_VesselNotFound_ReturnsDomainError(t *
 	newVID := uuid.New()
 
 	repoCargo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return(&domaincargo.Cargo{ID: id, Reference: "REF-1", VesselID: oldVID}, nil).
 		Once()
 
 	repoVessel.
-		On("FindByID", newVID).
+		On("FindByID", ctx, newVID).
 		Return((*domainvessel.Vessel)(nil), nil).
 		Once()
 
-	_, err := svc.Update(id, domaincargo.UpdateRequest{
+	_, err := svc.Update(ctx, id, domaincargo.UpdateRequest{
 		Request: domaincargo.Request{
 			Reference: "REF-1",
 			VesselID:  newVID,
@@ -495,6 +542,9 @@ func TestCargoService_Update_ChangesVessel_VesselNotFound_ReturnsDomainError(t *
 }
 
 func TestCargoService_Update_Success_TrimsReference_AllowsUpdate(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -503,19 +553,19 @@ func TestCargoService_Update_Success_TrimsReference_AllowsUpdate(t *testing.T) {
 	vID := uuid.New()
 
 	repoCargo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return(&domaincargo.Cargo{ID: id, Reference: "OLD", VesselID: vID}, nil).
 		Once()
 
 	repoCargo.
-		On("FindByReference", "REF-1").
+		On("FindByReference", ctx, "REF-1").
 		Return((*domaincargo.Cargo)(nil), nil).
 		Once()
 
 	updatedModel := &domaincargo.Cargo{ID: id, Reference: "REF-1", VesselID: vID}
 
 	repoCargo.
-		On("Update", id, mock.MatchedBy(func(req *domaincargo.UpdateRequest) bool {
+		On("Update", ctx, id, mock.MatchedBy(func(req *domaincargo.UpdateRequest) bool {
 			if req == nil {
 				return false
 			}
@@ -524,7 +574,7 @@ func TestCargoService_Update_Success_TrimsReference_AllowsUpdate(t *testing.T) {
 		Return(updatedModel, nil).
 		Once()
 
-	updated, err := svc.Update(id, domaincargo.UpdateRequest{
+	updated, err := svc.Update(ctx, id, domaincargo.UpdateRequest{
 		Request: domaincargo.Request{
 			Reference: "  REF-1  ",
 			VesselID:  vID,
@@ -544,6 +594,9 @@ func TestCargoService_Update_Success_TrimsReference_AllowsUpdate(t *testing.T) {
 // ----------------------
 
 func TestCargoService_GetByID_RepoError_ReturnsError(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -552,11 +605,11 @@ func TestCargoService_GetByID_RepoError_ReturnsError(t *testing.T) {
 	expectedErr := errors.New("db error")
 
 	repoCargo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return((*domaincargo.Cargo)(nil), expectedErr).
 		Once()
 
-	got, err := svc.GetByID(id)
+	got, err := svc.GetByID(ctx, id)
 
 	require.Nil(t, got)
 	require.ErrorIs(t, err, expectedErr)
@@ -565,6 +618,9 @@ func TestCargoService_GetByID_RepoError_ReturnsError(t *testing.T) {
 }
 
 func TestCargoService_GetByID_NotFound_ReturnsDomainNotFound(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -572,11 +628,11 @@ func TestCargoService_GetByID_NotFound_ReturnsDomainNotFound(t *testing.T) {
 	id := uuid.New()
 
 	repoCargo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return((*domaincargo.Cargo)(nil), nil).
 		Once()
 
-	got, err := svc.GetByID(id)
+	got, err := svc.GetByID(ctx, id)
 
 	require.Nil(t, got)
 	require.Equal(t, domaincargo.ErrCargoNotFound, err)
@@ -585,6 +641,9 @@ func TestCargoService_GetByID_NotFound_ReturnsDomainNotFound(t *testing.T) {
 }
 
 func TestCargoService_GetByID_Success(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -597,11 +656,11 @@ func TestCargoService_GetByID_Success(t *testing.T) {
 	}
 
 	repoCargo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return(expected, nil).
 		Once()
 
-	got, err := svc.GetByID(id)
+	got, err := svc.GetByID(ctx, id)
 
 	require.NoError(t, err)
 	require.Equal(t, expected, got)
@@ -614,6 +673,9 @@ func TestCargoService_GetByID_Success(t *testing.T) {
 // ----------------------
 
 func TestCargoService_Find_RepoError_ReturnsError(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -622,11 +684,11 @@ func TestCargoService_Find_RepoError_ReturnsError(t *testing.T) {
 	expectedErr := errors.New("db error")
 
 	repoCargo.
-		On("Query", filter).
+		On("Query", ctx, filter).
 		Return((*domaincargo.ResponseList)(nil), expectedErr).
 		Once()
 
-	res, err := svc.Find(filter)
+	res, err := svc.Find(ctx, filter)
 
 	require.Nil(t, res)
 	require.ErrorIs(t, err, expectedErr)
@@ -635,6 +697,9 @@ func TestCargoService_Find_RepoError_ReturnsError(t *testing.T) {
 }
 
 func TestCargoService_Find_Success(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -655,11 +720,11 @@ func TestCargoService_Find_Success(t *testing.T) {
 	}
 
 	repoCargo.
-		On("Query", filter).
+		On("Query", ctx, filter).
 		Return(expected, nil).
 		Once()
 
-	res, err := svc.Find(filter)
+	res, err := svc.Find(ctx, filter)
 
 	require.NoError(t, err)
 	require.Equal(t, expected, res)
@@ -672,6 +737,9 @@ func TestCargoService_Find_Success(t *testing.T) {
 // ----------------------
 
 func TestCargoService_Remove_FindByIDError_ReturnsError(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -680,11 +748,11 @@ func TestCargoService_Remove_FindByIDError_ReturnsError(t *testing.T) {
 	expectedErr := errors.New("db error")
 
 	repoCargo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return((*domaincargo.Cargo)(nil), expectedErr).
 		Once()
 
-	err := svc.Remove(id)
+	err := svc.Remove(ctx, id)
 
 	require.ErrorIs(t, err, expectedErr)
 	repoCargo.AssertNotCalled(t, "Delete", mock.Anything)
@@ -692,6 +760,9 @@ func TestCargoService_Remove_FindByIDError_ReturnsError(t *testing.T) {
 }
 
 func TestCargoService_Remove_NotFound_ReturnsDomainNotFound(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -699,11 +770,11 @@ func TestCargoService_Remove_NotFound_ReturnsDomainNotFound(t *testing.T) {
 	id := uuid.New()
 
 	repoCargo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return((*domaincargo.Cargo)(nil), nil).
 		Once()
 
-	err := svc.Remove(id)
+	err := svc.Remove(ctx, id)
 
 	require.Equal(t, domaincargo.ErrCargoNotFound, err)
 	repoCargo.AssertNotCalled(t, "Delete", mock.Anything)
@@ -711,6 +782,9 @@ func TestCargoService_Remove_NotFound_ReturnsDomainNotFound(t *testing.T) {
 }
 
 func TestCargoService_Remove_StatusNotPending_ReturnsDomainConflict(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -718,11 +792,11 @@ func TestCargoService_Remove_StatusNotPending_ReturnsDomainConflict(t *testing.T
 	id := uuid.New()
 
 	repoCargo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return(&domaincargo.Cargo{ID: id, StatusCode: ptr("IN_TRANSIT")}, nil).
 		Once()
 
-	err := svc.Remove(id)
+	err := svc.Remove(ctx, id)
 
 	require.Equal(t, domaincargo.ErrCargoStatusCodeMustBePending, err)
 	repoCargo.AssertNotCalled(t, "Delete", mock.Anything)
@@ -730,6 +804,9 @@ func TestCargoService_Remove_StatusNotPending_ReturnsDomainConflict(t *testing.T
 }
 
 func TestCargoService_Remove_DeleteRepoError_ReturnsError(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -738,22 +815,25 @@ func TestCargoService_Remove_DeleteRepoError_ReturnsError(t *testing.T) {
 	expectedErr := errors.New("db error")
 
 	repoCargo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return(&domaincargo.Cargo{ID: id, StatusCode: ptr(common.InitStatusCode)}, nil).
 		Once()
 
 	repoCargo.
-		On("Delete", id).
+		On("Delete", ctx, id).
 		Return(expectedErr).
 		Once()
 
-	err := svc.Remove(id)
+	err := svc.Remove(ctx, id)
 
 	require.ErrorIs(t, err, expectedErr)
 	repoCargo.AssertExpectations(t)
 }
 
 func TestCargoService_Remove_Success_Deletes(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoCargo := new(cargomocks.MockRepository)
 	repoVessel := new(vesselmocks.MockRepository)
 	svc := appcargo.NewCargoService(repoCargo, repoVessel)
@@ -761,16 +841,16 @@ func TestCargoService_Remove_Success_Deletes(t *testing.T) {
 	id := uuid.New()
 
 	repoCargo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return(&domaincargo.Cargo{ID: id, StatusCode: ptr(common.InitStatusCode)}, nil).
 		Once()
 
 	repoCargo.
-		On("Delete", id).
+		On("Delete", ctx, id).
 		Return(nil).
 		Once()
 
-	err := svc.Remove(id)
+	err := svc.Remove(ctx, id)
 
 	require.NoError(t, err)
 	repoCargo.AssertExpectations(t)

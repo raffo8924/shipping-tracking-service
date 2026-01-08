@@ -1,6 +1,7 @@
 package vessel
 
 import (
+	"context"
 	"strings"
 
 	"github.com/google/uuid"
@@ -17,7 +18,7 @@ func NewVesselService(r vessel.Repository) Service {
 }
 
 // Create implements Service.
-func (c *vesselService) Create(input vessel.CreateRequest) (*vessel.Vessel, error) {
+func (c *vesselService) Create(ctx context.Context, input vessel.CreateRequest) (*vessel.Vessel, error) {
 	name := strings.TrimSpace(input.Name)
 	if name == "" {
 		return nil, vessel.ErrInvalidName
@@ -27,7 +28,7 @@ func (c *vesselService) Create(input vessel.CreateRequest) (*vessel.Vessel, erro
 		return nil, vessel.ErrInvalidCapacity
 	}
 
-	existing, err := c.repo.FindByName(name)
+	existing, err := c.repo.FindByName(ctx, name)
 	if err != nil {
 		return nil, err
 	}
@@ -42,11 +43,11 @@ func (c *vesselService) Create(input vessel.CreateRequest) (*vessel.Vessel, erro
 
 	input.Name = name
 	input.ID = id
-	return c.repo.Create(&input)
+	return c.repo.Create(ctx, &input)
 }
 
 // Update implements Service.
-func (c *vesselService) Update(id uuid.UUID, input vessel.UpdateRequest) (*vessel.Vessel, error) {
+func (c *vesselService) Update(ctx context.Context, id uuid.UUID, input vessel.UpdateRequest) (*vessel.Vessel, error) {
 	name := strings.TrimSpace(input.Name)
 	if name == "" {
 		return nil, vessel.ErrInvalidName
@@ -55,7 +56,7 @@ func (c *vesselService) Update(id uuid.UUID, input vessel.UpdateRequest) (*vesse
 		return nil, vessel.ErrInvalidCapacity
 	}
 
-	current, err := c.repo.FindByID(id)
+	current, err := c.repo.FindByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
@@ -64,7 +65,7 @@ func (c *vesselService) Update(id uuid.UUID, input vessel.UpdateRequest) (*vesse
 	}
 
 	if !strings.EqualFold(strings.TrimSpace(current.Name), name) {
-		existing, err := c.repo.FindByName(name)
+		existing, err := c.repo.FindByName(ctx, name)
 		if err != nil {
 			return nil, err
 		}
@@ -74,12 +75,12 @@ func (c *vesselService) Update(id uuid.UUID, input vessel.UpdateRequest) (*vesse
 	}
 
 	input.Name = name
-	return c.repo.Update(id, &input)
+	return c.repo.Update(ctx, id, &input)
 }
 
 // GetByID implements Service.
-func (c *vesselService) GetByID(id uuid.UUID) (*vessel.Vessel, error) {
-	var model, err = c.repo.FindByID(id)
+func (c *vesselService) GetByID(ctx context.Context, id uuid.UUID) (*vessel.Vessel, error) {
+	var model, err = c.repo.FindByID(ctx, id)
 
 	if err != nil {
 		return nil, err
@@ -92,12 +93,12 @@ func (c *vesselService) GetByID(id uuid.UUID) (*vessel.Vessel, error) {
 }
 
 // Find implements Service.
-func (c *vesselService) Find(filter vessel.Filter) (*vessel.ResponseList, error) {
-	return c.repo.Query(filter)
+func (c *vesselService) Find(ctx context.Context, filter vessel.Filter) (*vessel.ResponseList, error) {
+	return c.repo.Query(ctx, filter)
 }
 
-func (c *vesselService) Remove(id uuid.UUID) error {
-	current, err := c.repo.FindByID(id)
+func (c *vesselService) Remove(ctx context.Context, id uuid.UUID) error {
+	current, err := c.repo.FindByID(ctx, id)
 	if err != nil {
 		return err
 	}
@@ -105,7 +106,7 @@ func (c *vesselService) Remove(id uuid.UUID) error {
 		return vessel.ErrVesselNotFound
 	}
 
-	used, err := c.repo.IsUsedByCargos(id)
+	used, err := c.repo.IsUsedByCargos(ctx, id)
 	if err != nil {
 		return err
 	}
@@ -113,5 +114,5 @@ func (c *vesselService) Remove(id uuid.UUID) error {
 		return vessel.ErrVesselInUse
 	}
 
-	return c.repo.Delete(id)
+	return c.repo.Delete(ctx, id)
 }

@@ -4,6 +4,7 @@
 package tracking
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -14,6 +15,9 @@ import (
 )
 
 func TestTrackingRepository_CreateTrackingAndUpdateCargoStatus_Success(t *testing.T) {
+
+	var ctx = context.Background()
+
 	db := dbcommon.OpenTestDB(t)
 	dbcommon.CleanDatabase(t, db)
 
@@ -40,7 +44,7 @@ func TestTrackingRepository_CreateTrackingAndUpdateCargoStatus_Success(t *testin
 	reqID, err := uuid.NewV7()
 	require.NoError(t, err)
 
-	created, err := repo.CreateTrackingAndUpdateCargoStatus(&tracking.CreateRequest{
+	created, err := repo.CreateTrackingAndUpdateCargoStatus(ctx, &tracking.CreateRequest{
 		ID: reqID,
 		Request: tracking.Request{
 			CargoId:      cargoID,
@@ -72,6 +76,9 @@ func TestTrackingRepository_CreateTrackingAndUpdateCargoStatus_Success(t *testin
 }
 
 func TestTrackingRepository_CreateTrackingAndUpdateCargoStatus_CargoNotFound(t *testing.T) {
+
+	var ctx = context.Background()
+
 	db := dbcommon.OpenTestDB(t)
 	dbcommon.CleanDatabase(t, db)
 
@@ -80,7 +87,7 @@ func TestTrackingRepository_CreateTrackingAndUpdateCargoStatus_CargoNotFound(t *
 	reqID, err := uuid.NewV7()
 	require.NoError(t, err)
 
-	_, err = repo.CreateTrackingAndUpdateCargoStatus(&tracking.CreateRequest{
+	_, err = repo.CreateTrackingAndUpdateCargoStatus(ctx, &tracking.CreateRequest{
 		ID: reqID,
 		Request: tracking.Request{
 			CargoId:      uuid.New(), // non exists
@@ -91,16 +98,22 @@ func TestTrackingRepository_CreateTrackingAndUpdateCargoStatus_CargoNotFound(t *
 }
 
 func TestTrackingRepository_Query_InvalidCargoId(t *testing.T) {
+
+	var ctx = context.Background()
+
 	db := dbcommon.OpenTestDB(t)
 	dbcommon.CleanDatabase(t, db)
 
 	repo := NewTrackingRepository(db)
 
-	_, err := repo.Query(uuid.Nil)
+	_, err := repo.Query(ctx, uuid.Nil)
 	require.ErrorIs(t, err, tracking.ErrCargoInvalid)
 }
 
 func TestTrackingRepository_Query_ReturnsEventsOrderedDesc(t *testing.T) {
+
+	var ctx = context.Background()
+
 	db := dbcommon.OpenTestDB(t)
 	dbcommon.CleanDatabase(t, db)
 
@@ -141,7 +154,7 @@ func TestTrackingRepository_Query_ReturnsEventsOrderedDesc(t *testing.T) {
 	repo := NewTrackingRepository(db)
 
 	// Act
-	res, err := repo.Query(cargoID)
+	res, err := repo.Query(ctx, cargoID)
 	require.NoError(t, err)
 	require.NotNil(t, res)
 	require.Len(t, res.Items, 2)
@@ -152,21 +165,27 @@ func TestTrackingRepository_Query_ReturnsEventsOrderedDesc(t *testing.T) {
 }
 
 func TestTrackingRepository_IsStatusTransitionAllowed_TrueAndFalse(t *testing.T) {
+
+	var ctx = context.Background()
+
 	db := dbcommon.OpenTestDB(t)
 	dbcommon.CleanDatabase(t, db)
 
 	repo := NewTrackingRepository(db)
 
-	ok, err := repo.IsStatusTransitionAllowed("PENDING", "IN_TRANSIT", nil)
+	ok, err := repo.IsStatusTransitionAllowed(ctx, "PENDING", "IN_TRANSIT", nil)
 	require.NoError(t, err)
 	require.True(t, ok)
 
-	ok, err = repo.IsStatusTransitionAllowed("PENDING", "DELIVERED", nil)
+	ok, err = repo.IsStatusTransitionAllowed(ctx, "PENDING", "DELIVERED", nil)
 	require.NoError(t, err)
 	require.False(t, ok)
 }
 
 func TestTrackingRepository_IsStatusTransitionAllowed_ReasonCode(t *testing.T) {
+
+	var ctx = context.Background()
+
 	db := dbcommon.OpenTestDB(t)
 	dbcommon.CleanDatabase(t, db)
 
@@ -174,13 +193,13 @@ func TestTrackingRepository_IsStatusTransitionAllowed_ReasonCode(t *testing.T) {
 
 	// DELIVERY_ATTEMPTED -> CONTACTED_CUSTOMER requiere NOT_HOME_CONTACTED
 	reason := "NOT_HOME_CONTACTED"
-	ok, err := repo.IsStatusTransitionAllowed("DELIVERY_ATTEMPTED", "CONTACTED_CUSTOMER", &reason)
+	ok, err := repo.IsStatusTransitionAllowed(ctx, "DELIVERY_ATTEMPTED", "CONTACTED_CUSTOMER", &reason)
 	require.NoError(t, err)
 	require.True(t, ok)
 
 	// Other must be false
 	bad := "SOMETHING_ELSE"
-	ok, err = repo.IsStatusTransitionAllowed("DELIVERY_ATTEMPTED", "CONTACTED_CUSTOMER", &bad)
+	ok, err = repo.IsStatusTransitionAllowed(ctx, "DELIVERY_ATTEMPTED", "CONTACTED_CUSTOMER", &bad)
 	require.NoError(t, err)
 	require.False(t, ok)
 }

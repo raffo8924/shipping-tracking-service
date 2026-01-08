@@ -44,7 +44,7 @@ func (v TrackingHandler) ChangeCargoStatus(ctx context.Context, request api.Chan
 		},
 	}
 
-	created, err := v.service.Create(input)
+	created, err := v.service.Create(ctx, input)
 	if err != nil {
 		httpErr := MapErrorHttp(err)
 
@@ -74,7 +74,7 @@ func (v TrackingHandler) ChangeCargoStatus(ctx context.Context, request api.Chan
 
 func (v TrackingHandler) GetTrackingEvent(ctx context.Context, request api.GetTrackingEventRequestObject) (api.GetTrackingEventResponseObject, error) {
 
-	result, err := v.service.Find(request.CargoId)
+	result, err := v.service.Find(ctx, request.CargoId)
 	if err != nil {
 		v.log.Error().
 			Err(err).

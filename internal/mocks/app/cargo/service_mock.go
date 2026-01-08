@@ -3,7 +3,10 @@
 package cargomocks
 
 import (
+	context "context"
+
 	cargo "github.com/raffo8924/shipping-tracking-service/internal/domain/cargo"
+
 	mock "github.com/stretchr/testify/mock"
 
 	uuid "github.com/google/uuid"
@@ -22,9 +25,9 @@ func (_m *MockService) EXPECT() *MockService_Expecter {
 	return &MockService_Expecter{mock: &_m.Mock}
 }
 
-// Create provides a mock function with given fields: input
-func (_m *MockService) Create(input cargo.CreateRequest) (*cargo.Cargo, error) {
-	ret := _m.Called(input)
+// Create provides a mock function with given fields: ctx, input
+func (_m *MockService) Create(ctx context.Context, input cargo.CreateRequest) (*cargo.Cargo, error) {
+	ret := _m.Called(ctx, input)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Create")
@@ -32,19 +35,19 @@ func (_m *MockService) Create(input cargo.CreateRequest) (*cargo.Cargo, error) {
 
 	var r0 *cargo.Cargo
 	var r1 error
-	if rf, ok := ret.Get(0).(func(cargo.CreateRequest) (*cargo.Cargo, error)); ok {
-		return rf(input)
+	if rf, ok := ret.Get(0).(func(context.Context, cargo.CreateRequest) (*cargo.Cargo, error)); ok {
+		return rf(ctx, input)
 	}
-	if rf, ok := ret.Get(0).(func(cargo.CreateRequest) *cargo.Cargo); ok {
-		r0 = rf(input)
+	if rf, ok := ret.Get(0).(func(context.Context, cargo.CreateRequest) *cargo.Cargo); ok {
+		r0 = rf(ctx, input)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*cargo.Cargo)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(cargo.CreateRequest) error); ok {
-		r1 = rf(input)
+	if rf, ok := ret.Get(1).(func(context.Context, cargo.CreateRequest) error); ok {
+		r1 = rf(ctx, input)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -58,14 +61,15 @@ type MockService_Create_Call struct {
 }
 
 // Create is a helper method to define mock.On call
+//   - ctx context.Context
 //   - input cargo.CreateRequest
-func (_e *MockService_Expecter) Create(input interface{}) *MockService_Create_Call {
-	return &MockService_Create_Call{Call: _e.mock.On("Create", input)}
+func (_e *MockService_Expecter) Create(ctx interface{}, input interface{}) *MockService_Create_Call {
+	return &MockService_Create_Call{Call: _e.mock.On("Create", ctx, input)}
 }
 
-func (_c *MockService_Create_Call) Run(run func(input cargo.CreateRequest)) *MockService_Create_Call {
+func (_c *MockService_Create_Call) Run(run func(ctx context.Context, input cargo.CreateRequest)) *MockService_Create_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(cargo.CreateRequest))
+		run(args[0].(context.Context), args[1].(cargo.CreateRequest))
 	})
 	return _c
 }
@@ -75,14 +79,14 @@ func (_c *MockService_Create_Call) Return(_a0 *cargo.Cargo, _a1 error) *MockServ
 	return _c
 }
 
-func (_c *MockService_Create_Call) RunAndReturn(run func(cargo.CreateRequest) (*cargo.Cargo, error)) *MockService_Create_Call {
+func (_c *MockService_Create_Call) RunAndReturn(run func(context.Context, cargo.CreateRequest) (*cargo.Cargo, error)) *MockService_Create_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
-// Find provides a mock function with given fields: filter
-func (_m *MockService) Find(filter cargo.Filter) (*cargo.ResponseList, error) {
-	ret := _m.Called(filter)
+// Find provides a mock function with given fields: ctx, filter
+func (_m *MockService) Find(ctx context.Context, filter cargo.Filter) (*cargo.ResponseList, error) {
+	ret := _m.Called(ctx, filter)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Find")
@@ -90,19 +94,19 @@ func (_m *MockService) Find(filter cargo.Filter) (*cargo.ResponseList, error) {
 
 	var r0 *cargo.ResponseList
 	var r1 error
-	if rf, ok := ret.Get(0).(func(cargo.Filter) (*cargo.ResponseList, error)); ok {
-		return rf(filter)
+	if rf, ok := ret.Get(0).(func(context.Context, cargo.Filter) (*cargo.ResponseList, error)); ok {
+		return rf(ctx, filter)
 	}
-	if rf, ok := ret.Get(0).(func(cargo.Filter) *cargo.ResponseList); ok {
-		r0 = rf(filter)
+	if rf, ok := ret.Get(0).(func(context.Context, cargo.Filter) *cargo.ResponseList); ok {
+		r0 = rf(ctx, filter)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*cargo.ResponseList)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(cargo.Filter) error); ok {
-		r1 = rf(filter)
+	if rf, ok := ret.Get(1).(func(context.Context, cargo.Filter) error); ok {
+		r1 = rf(ctx, filter)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -116,14 +120,15 @@ type MockService_Find_Call struct {
 }
 
 // Find is a helper method to define mock.On call
+//   - ctx context.Context
 //   - filter cargo.Filter
-func (_e *MockService_Expecter) Find(filter interface{}) *MockService_Find_Call {
-	return &MockService_Find_Call{Call: _e.mock.On("Find", filter)}
+func (_e *MockService_Expecter) Find(ctx interface{}, filter interface{}) *MockService_Find_Call {
+	return &MockService_Find_Call{Call: _e.mock.On("Find", ctx, filter)}
 }
 
-func (_c *MockService_Find_Call) Run(run func(filter cargo.Filter)) *MockService_Find_Call {
+func (_c *MockService_Find_Call) Run(run func(ctx context.Context, filter cargo.Filter)) *MockService_Find_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(cargo.Filter))
+		run(args[0].(context.Context), args[1].(cargo.Filter))
 	})
 	return _c
 }
@@ -133,14 +138,14 @@ func (_c *MockService_Find_Call) Return(_a0 *cargo.ResponseList, _a1 error) *Moc
 	return _c
 }
 
-func (_c *MockService_Find_Call) RunAndReturn(run func(cargo.Filter) (*cargo.ResponseList, error)) *MockService_Find_Call {
+func (_c *MockService_Find_Call) RunAndReturn(run func(context.Context, cargo.Filter) (*cargo.ResponseList, error)) *MockService_Find_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
-// GetByID provides a mock function with given fields: id
-func (_m *MockService) GetByID(id uuid.UUID) (*cargo.Cargo, error) {
-	ret := _m.Called(id)
+// GetByID provides a mock function with given fields: ctx, id
+func (_m *MockService) GetByID(ctx context.Context, id uuid.UUID) (*cargo.Cargo, error) {
+	ret := _m.Called(ctx, id)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetByID")
@@ -148,19 +153,19 @@ func (_m *MockService) GetByID(id uuid.UUID) (*cargo.Cargo, error) {
 
 	var r0 *cargo.Cargo
 	var r1 error
-	if rf, ok := ret.Get(0).(func(uuid.UUID) (*cargo.Cargo, error)); ok {
-		return rf(id)
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID) (*cargo.Cargo, error)); ok {
+		return rf(ctx, id)
 	}
-	if rf, ok := ret.Get(0).(func(uuid.UUID) *cargo.Cargo); ok {
-		r0 = rf(id)
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID) *cargo.Cargo); ok {
+		r0 = rf(ctx, id)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*cargo.Cargo)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(uuid.UUID) error); ok {
-		r1 = rf(id)
+	if rf, ok := ret.Get(1).(func(context.Context, uuid.UUID) error); ok {
+		r1 = rf(ctx, id)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -174,14 +179,15 @@ type MockService_GetByID_Call struct {
 }
 
 // GetByID is a helper method to define mock.On call
+//   - ctx context.Context
 //   - id uuid.UUID
-func (_e *MockService_Expecter) GetByID(id interface{}) *MockService_GetByID_Call {
-	return &MockService_GetByID_Call{Call: _e.mock.On("GetByID", id)}
+func (_e *MockService_Expecter) GetByID(ctx interface{}, id interface{}) *MockService_GetByID_Call {
+	return &MockService_GetByID_Call{Call: _e.mock.On("GetByID", ctx, id)}
 }
 
-func (_c *MockService_GetByID_Call) Run(run func(id uuid.UUID)) *MockService_GetByID_Call {
+func (_c *MockService_GetByID_Call) Run(run func(ctx context.Context, id uuid.UUID)) *MockService_GetByID_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(uuid.UUID))
+		run(args[0].(context.Context), args[1].(uuid.UUID))
 	})
 	return _c
 }
@@ -191,22 +197,22 @@ func (_c *MockService_GetByID_Call) Return(_a0 *cargo.Cargo, _a1 error) *MockSer
 	return _c
 }
 
-func (_c *MockService_GetByID_Call) RunAndReturn(run func(uuid.UUID) (*cargo.Cargo, error)) *MockService_GetByID_Call {
+func (_c *MockService_GetByID_Call) RunAndReturn(run func(context.Context, uuid.UUID) (*cargo.Cargo, error)) *MockService_GetByID_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
-// Remove provides a mock function with given fields: id
-func (_m *MockService) Remove(id uuid.UUID) error {
-	ret := _m.Called(id)
+// Remove provides a mock function with given fields: ctx, id
+func (_m *MockService) Remove(ctx context.Context, id uuid.UUID) error {
+	ret := _m.Called(ctx, id)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Remove")
 	}
 
 	var r0 error
-	if rf, ok := ret.Get(0).(func(uuid.UUID) error); ok {
-		r0 = rf(id)
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID) error); ok {
+		r0 = rf(ctx, id)
 	} else {
 		r0 = ret.Error(0)
 	}
@@ -220,14 +226,15 @@ type MockService_Remove_Call struct {
 }
 
 // Remove is a helper method to define mock.On call
+//   - ctx context.Context
 //   - id uuid.UUID
-func (_e *MockService_Expecter) Remove(id interface{}) *MockService_Remove_Call {
-	return &MockService_Remove_Call{Call: _e.mock.On("Remove", id)}
+func (_e *MockService_Expecter) Remove(ctx interface{}, id interface{}) *MockService_Remove_Call {
+	return &MockService_Remove_Call{Call: _e.mock.On("Remove", ctx, id)}
 }
 
-func (_c *MockService_Remove_Call) Run(run func(id uuid.UUID)) *MockService_Remove_Call {
+func (_c *MockService_Remove_Call) Run(run func(ctx context.Context, id uuid.UUID)) *MockService_Remove_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(uuid.UUID))
+		run(args[0].(context.Context), args[1].(uuid.UUID))
 	})
 	return _c
 }
@@ -237,14 +244,14 @@ func (_c *MockService_Remove_Call) Return(_a0 error) *MockService_Remove_Call {
 	return _c
 }
 
-func (_c *MockService_Remove_Call) RunAndReturn(run func(uuid.UUID) error) *MockService_Remove_Call {
+func (_c *MockService_Remove_Call) RunAndReturn(run func(context.Context, uuid.UUID) error) *MockService_Remove_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
-// Update provides a mock function with given fields: id, input
-func (_m *MockService) Update(id uuid.UUID, input cargo.UpdateRequest) (*cargo.Cargo, error) {
-	ret := _m.Called(id, input)
+// Update provides a mock function with given fields: ctx, id, input
+func (_m *MockService) Update(ctx context.Context, id uuid.UUID, input cargo.UpdateRequest) (*cargo.Cargo, error) {
+	ret := _m.Called(ctx, id, input)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Update")
@@ -252,19 +259,19 @@ func (_m *MockService) Update(id uuid.UUID, input cargo.UpdateRequest) (*cargo.C
 
 	var r0 *cargo.Cargo
 	var r1 error
-	if rf, ok := ret.Get(0).(func(uuid.UUID, cargo.UpdateRequest) (*cargo.Cargo, error)); ok {
-		return rf(id, input)
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID, cargo.UpdateRequest) (*cargo.Cargo, error)); ok {
+		return rf(ctx, id, input)
 	}
-	if rf, ok := ret.Get(0).(func(uuid.UUID, cargo.UpdateRequest) *cargo.Cargo); ok {
-		r0 = rf(id, input)
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID, cargo.UpdateRequest) *cargo.Cargo); ok {
+		r0 = rf(ctx, id, input)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*cargo.Cargo)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(uuid.UUID, cargo.UpdateRequest) error); ok {
-		r1 = rf(id, input)
+	if rf, ok := ret.Get(1).(func(context.Context, uuid.UUID, cargo.UpdateRequest) error); ok {
+		r1 = rf(ctx, id, input)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -278,15 +285,16 @@ type MockService_Update_Call struct {
 }
 
 // Update is a helper method to define mock.On call
+//   - ctx context.Context
 //   - id uuid.UUID
 //   - input cargo.UpdateRequest
-func (_e *MockService_Expecter) Update(id interface{}, input interface{}) *MockService_Update_Call {
-	return &MockService_Update_Call{Call: _e.mock.On("Update", id, input)}
+func (_e *MockService_Expecter) Update(ctx interface{}, id interface{}, input interface{}) *MockService_Update_Call {
+	return &MockService_Update_Call{Call: _e.mock.On("Update", ctx, id, input)}
 }
 
-func (_c *MockService_Update_Call) Run(run func(id uuid.UUID, input cargo.UpdateRequest)) *MockService_Update_Call {
+func (_c *MockService_Update_Call) Run(run func(ctx context.Context, id uuid.UUID, input cargo.UpdateRequest)) *MockService_Update_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(uuid.UUID), args[1].(cargo.UpdateRequest))
+		run(args[0].(context.Context), args[1].(uuid.UUID), args[2].(cargo.UpdateRequest))
 	})
 	return _c
 }
@@ -296,7 +304,7 @@ func (_c *MockService_Update_Call) Return(_a0 *cargo.Cargo, _a1 error) *MockServ
 	return _c
 }
 
-func (_c *MockService_Update_Call) RunAndReturn(run func(uuid.UUID, cargo.UpdateRequest) (*cargo.Cargo, error)) *MockService_Update_Call {
+func (_c *MockService_Update_Call) RunAndReturn(run func(context.Context, uuid.UUID, cargo.UpdateRequest) (*cargo.Cargo, error)) *MockService_Update_Call {
 	_c.Call.Return(run)
 	return _c
 }

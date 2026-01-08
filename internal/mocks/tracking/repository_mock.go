@@ -3,6 +3,8 @@
 package trackingmocks
 
 import (
+	context "context"
+
 	uuid "github.com/google/uuid"
 	tracking "github.com/raffo8924/shipping-tracking-service/internal/domain/tracking"
 	mock "github.com/stretchr/testify/mock"
@@ -21,9 +23,9 @@ func (_m *MockRepository) EXPECT() *MockRepository_Expecter {
 	return &MockRepository_Expecter{mock: &_m.Mock}
 }
 
-// CreateTrackingAndUpdateCargoStatus provides a mock function with given fields: u
-func (_m *MockRepository) CreateTrackingAndUpdateCargoStatus(u *tracking.CreateRequest) (*tracking.Tracking, error) {
-	ret := _m.Called(u)
+// CreateTrackingAndUpdateCargoStatus provides a mock function with given fields: ctx, u
+func (_m *MockRepository) CreateTrackingAndUpdateCargoStatus(ctx context.Context, u *tracking.CreateRequest) (*tracking.Tracking, error) {
+	ret := _m.Called(ctx, u)
 
 	if len(ret) == 0 {
 		panic("no return value specified for CreateTrackingAndUpdateCargoStatus")
@@ -31,19 +33,19 @@ func (_m *MockRepository) CreateTrackingAndUpdateCargoStatus(u *tracking.CreateR
 
 	var r0 *tracking.Tracking
 	var r1 error
-	if rf, ok := ret.Get(0).(func(*tracking.CreateRequest) (*tracking.Tracking, error)); ok {
-		return rf(u)
+	if rf, ok := ret.Get(0).(func(context.Context, *tracking.CreateRequest) (*tracking.Tracking, error)); ok {
+		return rf(ctx, u)
 	}
-	if rf, ok := ret.Get(0).(func(*tracking.CreateRequest) *tracking.Tracking); ok {
-		r0 = rf(u)
+	if rf, ok := ret.Get(0).(func(context.Context, *tracking.CreateRequest) *tracking.Tracking); ok {
+		r0 = rf(ctx, u)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*tracking.Tracking)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(*tracking.CreateRequest) error); ok {
-		r1 = rf(u)
+	if rf, ok := ret.Get(1).(func(context.Context, *tracking.CreateRequest) error); ok {
+		r1 = rf(ctx, u)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -57,14 +59,15 @@ type MockRepository_CreateTrackingAndUpdateCargoStatus_Call struct {
 }
 
 // CreateTrackingAndUpdateCargoStatus is a helper method to define mock.On call
+//   - ctx context.Context
 //   - u *tracking.CreateRequest
-func (_e *MockRepository_Expecter) CreateTrackingAndUpdateCargoStatus(u interface{}) *MockRepository_CreateTrackingAndUpdateCargoStatus_Call {
-	return &MockRepository_CreateTrackingAndUpdateCargoStatus_Call{Call: _e.mock.On("CreateTrackingAndUpdateCargoStatus", u)}
+func (_e *MockRepository_Expecter) CreateTrackingAndUpdateCargoStatus(ctx interface{}, u interface{}) *MockRepository_CreateTrackingAndUpdateCargoStatus_Call {
+	return &MockRepository_CreateTrackingAndUpdateCargoStatus_Call{Call: _e.mock.On("CreateTrackingAndUpdateCargoStatus", ctx, u)}
 }
 
-func (_c *MockRepository_CreateTrackingAndUpdateCargoStatus_Call) Run(run func(u *tracking.CreateRequest)) *MockRepository_CreateTrackingAndUpdateCargoStatus_Call {
+func (_c *MockRepository_CreateTrackingAndUpdateCargoStatus_Call) Run(run func(ctx context.Context, u *tracking.CreateRequest)) *MockRepository_CreateTrackingAndUpdateCargoStatus_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(*tracking.CreateRequest))
+		run(args[0].(context.Context), args[1].(*tracking.CreateRequest))
 	})
 	return _c
 }
@@ -74,14 +77,14 @@ func (_c *MockRepository_CreateTrackingAndUpdateCargoStatus_Call) Return(_a0 *tr
 	return _c
 }
 
-func (_c *MockRepository_CreateTrackingAndUpdateCargoStatus_Call) RunAndReturn(run func(*tracking.CreateRequest) (*tracking.Tracking, error)) *MockRepository_CreateTrackingAndUpdateCargoStatus_Call {
+func (_c *MockRepository_CreateTrackingAndUpdateCargoStatus_Call) RunAndReturn(run func(context.Context, *tracking.CreateRequest) (*tracking.Tracking, error)) *MockRepository_CreateTrackingAndUpdateCargoStatus_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
-// IsStatusTransitionAllowed provides a mock function with given fields: fromStatusCode, toStatusCode, reasonCode
-func (_m *MockRepository) IsStatusTransitionAllowed(fromStatusCode string, toStatusCode string, reasonCode *string) (bool, error) {
-	ret := _m.Called(fromStatusCode, toStatusCode, reasonCode)
+// IsStatusTransitionAllowed provides a mock function with given fields: ctx, fromStatusCode, toStatusCode, reasonCode
+func (_m *MockRepository) IsStatusTransitionAllowed(ctx context.Context, fromStatusCode string, toStatusCode string, reasonCode *string) (bool, error) {
+	ret := _m.Called(ctx, fromStatusCode, toStatusCode, reasonCode)
 
 	if len(ret) == 0 {
 		panic("no return value specified for IsStatusTransitionAllowed")
@@ -89,17 +92,17 @@ func (_m *MockRepository) IsStatusTransitionAllowed(fromStatusCode string, toSta
 
 	var r0 bool
 	var r1 error
-	if rf, ok := ret.Get(0).(func(string, string, *string) (bool, error)); ok {
-		return rf(fromStatusCode, toStatusCode, reasonCode)
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, *string) (bool, error)); ok {
+		return rf(ctx, fromStatusCode, toStatusCode, reasonCode)
 	}
-	if rf, ok := ret.Get(0).(func(string, string, *string) bool); ok {
-		r0 = rf(fromStatusCode, toStatusCode, reasonCode)
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, *string) bool); ok {
+		r0 = rf(ctx, fromStatusCode, toStatusCode, reasonCode)
 	} else {
 		r0 = ret.Get(0).(bool)
 	}
 
-	if rf, ok := ret.Get(1).(func(string, string, *string) error); ok {
-		r1 = rf(fromStatusCode, toStatusCode, reasonCode)
+	if rf, ok := ret.Get(1).(func(context.Context, string, string, *string) error); ok {
+		r1 = rf(ctx, fromStatusCode, toStatusCode, reasonCode)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -113,16 +116,17 @@ type MockRepository_IsStatusTransitionAllowed_Call struct {
 }
 
 // IsStatusTransitionAllowed is a helper method to define mock.On call
+//   - ctx context.Context
 //   - fromStatusCode string
 //   - toStatusCode string
 //   - reasonCode *string
-func (_e *MockRepository_Expecter) IsStatusTransitionAllowed(fromStatusCode interface{}, toStatusCode interface{}, reasonCode interface{}) *MockRepository_IsStatusTransitionAllowed_Call {
-	return &MockRepository_IsStatusTransitionAllowed_Call{Call: _e.mock.On("IsStatusTransitionAllowed", fromStatusCode, toStatusCode, reasonCode)}
+func (_e *MockRepository_Expecter) IsStatusTransitionAllowed(ctx interface{}, fromStatusCode interface{}, toStatusCode interface{}, reasonCode interface{}) *MockRepository_IsStatusTransitionAllowed_Call {
+	return &MockRepository_IsStatusTransitionAllowed_Call{Call: _e.mock.On("IsStatusTransitionAllowed", ctx, fromStatusCode, toStatusCode, reasonCode)}
 }
 
-func (_c *MockRepository_IsStatusTransitionAllowed_Call) Run(run func(fromStatusCode string, toStatusCode string, reasonCode *string)) *MockRepository_IsStatusTransitionAllowed_Call {
+func (_c *MockRepository_IsStatusTransitionAllowed_Call) Run(run func(ctx context.Context, fromStatusCode string, toStatusCode string, reasonCode *string)) *MockRepository_IsStatusTransitionAllowed_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(string), args[1].(string), args[2].(*string))
+		run(args[0].(context.Context), args[1].(string), args[2].(string), args[3].(*string))
 	})
 	return _c
 }
@@ -132,14 +136,14 @@ func (_c *MockRepository_IsStatusTransitionAllowed_Call) Return(_a0 bool, _a1 er
 	return _c
 }
 
-func (_c *MockRepository_IsStatusTransitionAllowed_Call) RunAndReturn(run func(string, string, *string) (bool, error)) *MockRepository_IsStatusTransitionAllowed_Call {
+func (_c *MockRepository_IsStatusTransitionAllowed_Call) RunAndReturn(run func(context.Context, string, string, *string) (bool, error)) *MockRepository_IsStatusTransitionAllowed_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
-// Query provides a mock function with given fields: cargoId
-func (_m *MockRepository) Query(cargoId uuid.UUID) (*tracking.ResponseList, error) {
-	ret := _m.Called(cargoId)
+// Query provides a mock function with given fields: ctx, cargoId
+func (_m *MockRepository) Query(ctx context.Context, cargoId uuid.UUID) (*tracking.ResponseList, error) {
+	ret := _m.Called(ctx, cargoId)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Query")
@@ -147,19 +151,19 @@ func (_m *MockRepository) Query(cargoId uuid.UUID) (*tracking.ResponseList, erro
 
 	var r0 *tracking.ResponseList
 	var r1 error
-	if rf, ok := ret.Get(0).(func(uuid.UUID) (*tracking.ResponseList, error)); ok {
-		return rf(cargoId)
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID) (*tracking.ResponseList, error)); ok {
+		return rf(ctx, cargoId)
 	}
-	if rf, ok := ret.Get(0).(func(uuid.UUID) *tracking.ResponseList); ok {
-		r0 = rf(cargoId)
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID) *tracking.ResponseList); ok {
+		r0 = rf(ctx, cargoId)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*tracking.ResponseList)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(uuid.UUID) error); ok {
-		r1 = rf(cargoId)
+	if rf, ok := ret.Get(1).(func(context.Context, uuid.UUID) error); ok {
+		r1 = rf(ctx, cargoId)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -173,14 +177,15 @@ type MockRepository_Query_Call struct {
 }
 
 // Query is a helper method to define mock.On call
+//   - ctx context.Context
 //   - cargoId uuid.UUID
-func (_e *MockRepository_Expecter) Query(cargoId interface{}) *MockRepository_Query_Call {
-	return &MockRepository_Query_Call{Call: _e.mock.On("Query", cargoId)}
+func (_e *MockRepository_Expecter) Query(ctx interface{}, cargoId interface{}) *MockRepository_Query_Call {
+	return &MockRepository_Query_Call{Call: _e.mock.On("Query", ctx, cargoId)}
 }
 
-func (_c *MockRepository_Query_Call) Run(run func(cargoId uuid.UUID)) *MockRepository_Query_Call {
+func (_c *MockRepository_Query_Call) Run(run func(ctx context.Context, cargoId uuid.UUID)) *MockRepository_Query_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(uuid.UUID))
+		run(args[0].(context.Context), args[1].(uuid.UUID))
 	})
 	return _c
 }
@@ -190,7 +195,7 @@ func (_c *MockRepository_Query_Call) Return(_a0 *tracking.ResponseList, _a1 erro
 	return _c
 }
 
-func (_c *MockRepository_Query_Call) RunAndReturn(run func(uuid.UUID) (*tracking.ResponseList, error)) *MockRepository_Query_Call {
+func (_c *MockRepository_Query_Call) RunAndReturn(run func(context.Context, uuid.UUID) (*tracking.ResponseList, error)) *MockRepository_Query_Call {
 	_c.Call.Return(run)
 	return _c
 }

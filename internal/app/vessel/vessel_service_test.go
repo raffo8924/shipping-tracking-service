@@ -1,6 +1,7 @@
 package vessel_test
 
 import (
+	"context"
 	"errors"
 	"testing"
 
@@ -16,10 +17,13 @@ import (
 
 // TestVesselService_Create
 func TestVesselService_Create_InvalidName(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
-	_, err := svc.Create(domainvessel.CreateRequest{
+	_, err := svc.Create(ctx, domainvessel.CreateRequest{
 		Request: domainvessel.Request{
 			Name:     "   ",
 			Capacity: 99,
@@ -34,10 +38,13 @@ func TestVesselService_Create_InvalidName(t *testing.T) {
 }
 
 func TestVesselService_Create_InvalidCapacity(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
-	_, err := svc.Create(domainvessel.CreateRequest{
+	_, err := svc.Create(ctx, domainvessel.CreateRequest{
 		Request: domainvessel.Request{
 			Name:     "Acme",
 			Capacity: 0,
@@ -52,15 +59,18 @@ func TestVesselService_Create_InvalidCapacity(t *testing.T) {
 }
 
 func TestVesselService_Create_NameAlreadyUsed(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
 	repo.
-		On("FindByName", "Acme").
+		On("FindByName", ctx, "Acme").
 		Return(&domainvessel.Vessel{ID: uuid.New()}, nil).
 		Once()
 
-	_, err := svc.Create(domainvessel.CreateRequest{
+	_, err := svc.Create(ctx, domainvessel.CreateRequest{
 		Request: domainvessel.Request{
 			Name:     "Acme",
 			Capacity: 100,
@@ -75,6 +85,9 @@ func TestVesselService_Create_NameAlreadyUsed(t *testing.T) {
 }
 
 func TestVesselService_Create_Success_TrimsName(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
@@ -86,12 +99,12 @@ func TestVesselService_Create_Success_TrimsName(t *testing.T) {
 	}
 
 	repo.
-		On("FindByName", "Acme").
+		On("FindByName", ctx, "Acme").
 		Return((*domainvessel.Vessel)(nil), nil).
 		Once()
 
 	repo.
-		On("Create", mock.MatchedBy(func(req *domainvessel.CreateRequest) bool {
+		On("Create", ctx, mock.MatchedBy(func(req *domainvessel.CreateRequest) bool {
 			if req == nil {
 				return false
 			}
@@ -100,7 +113,7 @@ func TestVesselService_Create_Success_TrimsName(t *testing.T) {
 		Return(expected, nil).
 		Once()
 
-	created, err := svc.Create(domainvessel.CreateRequest{
+	created, err := svc.Create(ctx, domainvessel.CreateRequest{
 		Request: domainvessel.Request{
 			Name:     "  Acme  ",
 			Capacity: 100,
@@ -118,12 +131,15 @@ func TestVesselService_Create_Success_TrimsName(t *testing.T) {
 
 // TestVesselService_Update
 func TestVesselService_Update_InvalidName(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
 	id := uuid.New()
 
-	_, err := svc.Update(id, domainvessel.UpdateRequest{
+	_, err := svc.Update(ctx, id, domainvessel.UpdateRequest{
 		Request: domainvessel.Request{
 			Name:     "   ",
 			Capacity: 99,
@@ -139,12 +155,15 @@ func TestVesselService_Update_InvalidName(t *testing.T) {
 }
 
 func TestVesselService_Update_InvalidCapacity(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
 	id := uuid.New()
 
-	_, err := svc.Update(id, domainvessel.UpdateRequest{
+	_, err := svc.Update(ctx, id, domainvessel.UpdateRequest{
 		Request: domainvessel.Request{
 			Name:     "Acme",
 			Capacity: 0,
@@ -160,17 +179,20 @@ func TestVesselService_Update_InvalidCapacity(t *testing.T) {
 }
 
 func TestVesselService_Update_NotFound(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
 	id := uuid.New()
 
 	repo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return((*domainvessel.Vessel)(nil), nil).
 		Once()
 
-	_, err := svc.Update(id, domainvessel.UpdateRequest{
+	_, err := svc.Update(ctx, id, domainvessel.UpdateRequest{
 		Request: domainvessel.Request{
 			Name:     "Acme",
 			Capacity: 77,
@@ -186,6 +208,9 @@ func TestVesselService_Update_NotFound(t *testing.T) {
 }
 
 func TestVesselService_Update_NameAlreadyUsedByAnotherVessel(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
@@ -193,16 +218,16 @@ func TestVesselService_Update_NameAlreadyUsedByAnotherVessel(t *testing.T) {
 	otherID := uuid.New()
 
 	repo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return(&domainvessel.Vessel{ID: id, Name: "Other", Capacity: 10}, nil).
 		Once()
 
 	repo.
-		On("FindByName", "Acme").
+		On("FindByName", ctx, "Acme").
 		Return(&domainvessel.Vessel{ID: otherID, Name: "Acme", Capacity: 50}, nil).
 		Once()
 
-	_, err := svc.Update(id, domainvessel.UpdateRequest{
+	_, err := svc.Update(ctx, id, domainvessel.UpdateRequest{
 		Request: domainvessel.Request{
 			Name:     "Acme",
 			Capacity: 88,
@@ -217,20 +242,23 @@ func TestVesselService_Update_NameAlreadyUsedByAnotherVessel(t *testing.T) {
 }
 
 func TestVesselService_Update_SameNameAsItself_AllowsUpdate(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
 	id := uuid.New()
 
 	repo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return(&domainvessel.Vessel{ID: id, Name: "Acme", Capacity: 44}, nil).
 		Once()
 
 	updatedModel := &domainvessel.Vessel{ID: id, Name: "Acme", Capacity: 200}
 
 	repo.
-		On("Update", id, mock.MatchedBy(func(req *domainvessel.UpdateRequest) bool {
+		On("Update", ctx, id, mock.MatchedBy(func(req *domainvessel.UpdateRequest) bool {
 			if req == nil {
 				return false
 			}
@@ -239,7 +267,7 @@ func TestVesselService_Update_SameNameAsItself_AllowsUpdate(t *testing.T) {
 		Return(updatedModel, nil).
 		Once()
 
-	updated, err := svc.Update(id, domainvessel.UpdateRequest{
+	updated, err := svc.Update(ctx, id, domainvessel.UpdateRequest{
 		Request: domainvessel.Request{
 			Name:     "Acme",
 			Capacity: 200,
@@ -258,25 +286,28 @@ func TestVesselService_Update_SameNameAsItself_AllowsUpdate(t *testing.T) {
 }
 
 func TestVesselService_Update_Success_TrimsName(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
 	id := uuid.New()
 
 	repo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return(&domainvessel.Vessel{ID: id, Name: "Other", Capacity: 10}, nil).
 		Once()
 
 	repo.
-		On("FindByName", "Acme").
+		On("FindByName", ctx, "Acme").
 		Return((*domainvessel.Vessel)(nil), nil).
 		Once()
 
 	updatedModel := &domainvessel.Vessel{ID: id, Name: "Acme", Capacity: 300}
 
 	repo.
-		On("Update", id, mock.MatchedBy(func(req *domainvessel.UpdateRequest) bool {
+		On("Update", ctx, id, mock.MatchedBy(func(req *domainvessel.UpdateRequest) bool {
 			if req == nil {
 				return false
 			}
@@ -285,7 +316,7 @@ func TestVesselService_Update_Success_TrimsName(t *testing.T) {
 		Return(updatedModel, nil).
 		Once()
 
-	updated, err := svc.Update(id, domainvessel.UpdateRequest{
+	updated, err := svc.Update(ctx, id, domainvessel.UpdateRequest{
 		Request: domainvessel.Request{
 			Name:     "  Acme  ",
 			Capacity: 300,
@@ -302,6 +333,9 @@ func TestVesselService_Update_Success_TrimsName(t *testing.T) {
 
 // TestVesselService_GetByID
 func TestVesselService_GetByID_RepoError(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
@@ -309,11 +343,11 @@ func TestVesselService_GetByID_RepoError(t *testing.T) {
 	expectedErr := errors.New("db error")
 
 	repo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return((*domainvessel.Vessel)(nil), expectedErr).
 		Once()
 
-	got, err := svc.GetByID(id)
+	got, err := svc.GetByID(ctx, id)
 
 	require.Nil(t, got)
 	require.ErrorIs(t, err, expectedErr)
@@ -322,17 +356,20 @@ func TestVesselService_GetByID_RepoError(t *testing.T) {
 }
 
 func TestVesselService_GetByID_NotFound(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
 	id := uuid.New()
 
 	repo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return((*domainvessel.Vessel)(nil), nil).
 		Once()
 
-	got, err := svc.GetByID(id)
+	got, err := svc.GetByID(ctx, id)
 
 	require.Nil(t, got)
 	require.Equal(t, domainvessel.ErrVesselNotFound, err)
@@ -341,6 +378,9 @@ func TestVesselService_GetByID_NotFound(t *testing.T) {
 }
 
 func TestVesselService_GetByID_Success(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
@@ -352,11 +392,11 @@ func TestVesselService_GetByID_Success(t *testing.T) {
 	}
 
 	repo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return(expected, nil).
 		Once()
 
-	got, err := svc.GetByID(id)
+	got, err := svc.GetByID(ctx, id)
 
 	require.NoError(t, err)
 	require.NotNil(t, got)
@@ -367,6 +407,9 @@ func TestVesselService_GetByID_Success(t *testing.T) {
 
 // TestVesselService_Find
 func TestVesselService_Find_RepoError(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
@@ -378,11 +421,11 @@ func TestVesselService_Find_RepoError(t *testing.T) {
 	expectedErr := errors.New("db error")
 
 	repo.
-		On("Query", filter).
+		On("Query", ctx, filter).
 		Return((*domainvessel.ResponseList)(nil), expectedErr).
 		Once()
 
-	result, err := svc.Find(filter)
+	result, err := svc.Find(ctx, filter)
 
 	require.Nil(t, result)
 	require.ErrorIs(t, err, expectedErr)
@@ -391,6 +434,9 @@ func TestVesselService_Find_RepoError(t *testing.T) {
 }
 
 func TestVesselService_Find_Success(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
@@ -413,11 +459,11 @@ func TestVesselService_Find_Success(t *testing.T) {
 	}
 
 	repo.
-		On("Query", filter).
+		On("Query", ctx, filter).
 		Return(expected, nil).
 		Once()
 
-	result, err := svc.Find(filter)
+	result, err := svc.Find(ctx, filter)
 
 	require.NoError(t, err)
 	require.Equal(t, expected, result)
@@ -427,6 +473,9 @@ func TestVesselService_Find_Success(t *testing.T) {
 
 // TestVesselService_Remove
 func TestVesselService_Remove_FindByIDError_ReturnsError(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
@@ -434,34 +483,40 @@ func TestVesselService_Remove_FindByIDError_ReturnsError(t *testing.T) {
 	expectedErr := errors.New("db error")
 
 	repo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return((*domainvessel.Vessel)(nil), expectedErr).
 		Once()
 
-	err := svc.Remove(id)
+	err := svc.Remove(ctx, id)
 	repo.AssertNotCalled(t, "Delete", mock.Anything)
 	require.ErrorIs(t, err, expectedErr)
 	repo.AssertExpectations(t)
 }
 
 func TestVesselService_Remove_NotFound_ReturnsDomainNotFound(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
 	id := uuid.New()
 
 	repo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return((*domainvessel.Vessel)(nil), nil).
 		Once()
 
-	err := svc.Remove(id)
+	err := svc.Remove(ctx, id)
 	repo.AssertNotCalled(t, "Delete", mock.Anything)
 	require.Equal(t, domainvessel.ErrVesselNotFound, err)
 	repo.AssertExpectations(t)
 }
 
 func TestVesselService_Remove_IsUsedByCargosError_ReturnsError(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
@@ -469,38 +524,41 @@ func TestVesselService_Remove_IsUsedByCargosError_ReturnsError(t *testing.T) {
 	expectedErr := errors.New("db error")
 
 	repo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return(&domainvessel.Vessel{ID: id, Name: "Acme", Capacity: 10}, nil).
 		Once()
 
 	repo.
-		On("IsUsedByCargos", id).
+		On("IsUsedByCargos", ctx, id).
 		Return(false, expectedErr).
 		Once()
 
-	err := svc.Remove(id)
+	err := svc.Remove(ctx, id)
 	repo.AssertNotCalled(t, "Delete", mock.Anything)
 	require.ErrorIs(t, err, expectedErr)
 	repo.AssertExpectations(t)
 }
 
 func TestVesselService_Remove_InUse_ReturnsDomainConflict(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
 	id := uuid.New()
 
 	repo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return(&domainvessel.Vessel{ID: id, Name: "Acme", Capacity: 10}, nil).
 		Once()
 
 	repo.
-		On("IsUsedByCargos", id).
+		On("IsUsedByCargos", ctx, id).
 		Return(true, nil).
 		Once()
 
-	err := svc.Remove(id)
+	err := svc.Remove(ctx, id)
 
 	repo.AssertNotCalled(t, "Delete", mock.Anything)
 	require.Equal(t, domainvessel.ErrVesselInUse, err)
@@ -508,27 +566,30 @@ func TestVesselService_Remove_InUse_ReturnsDomainConflict(t *testing.T) {
 }
 
 func TestVesselService_Remove_Success_Deletes(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repo := new(vesselmocks.MockRepository)
 	svc := appvessel.NewVesselService(repo)
 
 	id := uuid.New()
 
 	repo.
-		On("FindByID", id).
+		On("FindByID", ctx, id).
 		Return(&domainvessel.Vessel{ID: id, Name: "Acme", Capacity: 10}, nil).
 		Once()
 
 	repo.
-		On("IsUsedByCargos", id).
+		On("IsUsedByCargos", ctx, id).
 		Return(false, nil).
 		Once()
 
 	repo.
-		On("Delete", id).
+		On("Delete", ctx, id).
 		Return(nil).
 		Once()
 
-	err := svc.Remove(id)
+	err := svc.Remove(ctx, id)
 
 	require.NoError(t, err)
 	repo.AssertExpectations(t)

@@ -13,27 +13,26 @@ import (
 )
 
 type vesselRepository struct {
-	db  *gorm.DB
-	ctx context.Context
+	db *gorm.DB
 }
 
 func NewVesselRepository(dbConn *gorm.DB) vessel.Repository {
-	return &vesselRepository{db: dbConn, ctx: context.Background()}
+	return &vesselRepository{db: dbConn}
 }
 
-func (r *vesselRepository) Create(req *vessel.CreateRequest) (*vessel.Vessel, error) {
+func (r *vesselRepository) Create(ctx context.Context, req *vessel.CreateRequest) (*vessel.Vessel, error) {
 	model := &VesselModel{}
 	applyCreateRequest(model, req)
 
-	if err := r.db.WithContext(r.ctx).Create(model).Error; err != nil {
+	if err := r.db.WithContext(ctx).Create(model).Error; err != nil {
 		return nil, err
 	}
 	return toDomain(model), nil
 }
 
-func (r *vesselRepository) Update(id uuid.UUID, req *vessel.UpdateRequest) (*vessel.Vessel, error) {
+func (r *vesselRepository) Update(ctx context.Context, id uuid.UUID, req *vessel.UpdateRequest) (*vessel.Vessel, error) {
 	var model VesselModel
-	if err := r.db.WithContext(r.ctx).
+	if err := r.db.WithContext(ctx).
 		Where(common.IdCondition+" AND "+common.ActiveCondition, id).
 		First(&model).Error; err != nil {
 
@@ -48,16 +47,16 @@ func (r *vesselRepository) Update(id uuid.UUID, req *vessel.UpdateRequest) (*ves
 	now := time.Now()
 	model.UpdatedAt = &now
 
-	if err := r.db.WithContext(r.ctx).Save(&model).Error; err != nil {
+	if err := r.db.WithContext(ctx).Save(&model).Error; err != nil {
 		return nil, err
 	}
 
 	return toDomain(&model), nil
 }
 
-func (r *vesselRepository) FindByID(id uuid.UUID) (*vessel.Vessel, error) {
+func (r *vesselRepository) FindByID(ctx context.Context, id uuid.UUID) (*vessel.Vessel, error) {
 	var model VesselModel
-	if err := r.db.WithContext(r.ctx).
+	if err := r.db.WithContext(ctx).
 		Where(common.IdCondition+" AND "+common.ActiveCondition, id).
 		First(&model).Error; err != nil {
 
@@ -69,14 +68,14 @@ func (r *vesselRepository) FindByID(id uuid.UUID) (*vessel.Vessel, error) {
 	return toDomain(&model), nil
 }
 
-func (r *vesselRepository) FindByName(name string) (*vessel.Vessel, error) {
+func (r *vesselRepository) FindByName(ctx context.Context, name string) (*vessel.Vessel, error) {
 	n := strings.TrimSpace(name)
 	if n == "" {
 		return nil, nil
 	}
 
 	var model VesselModel
-	if err := r.db.WithContext(r.ctx).
+	if err := r.db.WithContext(ctx).
 		Where(common.ActiveCondition+" AND lower(name) = lower(?)", n).
 		First(&model).Error; err != nil {
 
@@ -89,8 +88,8 @@ func (r *vesselRepository) FindByName(name string) (*vessel.Vessel, error) {
 	return toDomain(&model), nil
 }
 
-func (r *vesselRepository) Query(filter vessel.Filter) (*vessel.ResponseList, error) {
-	query := r.db.WithContext(r.ctx).
+func (r *vesselRepository) Query(ctx context.Context, filter vessel.Filter) (*vessel.ResponseList, error) {
+	query := r.db.WithContext(ctx).
 		Model(&VesselModel{}).
 		Where(common.ActiveCondition)
 
@@ -143,9 +142,9 @@ func (r *vesselRepository) Query(filter vessel.Filter) (*vessel.ResponseList, er
 	}, nil
 }
 
-func (r *vesselRepository) Delete(id uuid.UUID) error {
+func (r *vesselRepository) Delete(ctx context.Context, id uuid.UUID) error {
 	now := time.Now()
-	res := r.db.WithContext(r.ctx).
+	res := r.db.WithContext(ctx).
 		Model(&VesselModel{}).
 		Where(common.IdCondition+" AND "+common.ActiveCondition, id).
 		Updates(map[string]any{
@@ -156,9 +155,9 @@ func (r *vesselRepository) Delete(id uuid.UUID) error {
 	return res.Error
 }
 
-func (r *vesselRepository) IsUsedByCargos(id uuid.UUID) (bool, error) {
+func (r *vesselRepository) IsUsedByCargos(ctx context.Context, id uuid.UUID) (bool, error) {
 	var count int64
-	if err := r.db.WithContext(r.ctx).
+	if err := r.db.WithContext(ctx).
 		Table("cargo").
 		Where("vessel_id = ? AND "+common.ActiveCondition, id).
 		Count(&count).Error; err != nil {

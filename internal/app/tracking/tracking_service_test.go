@@ -1,6 +1,7 @@
 package tracking
 
 import (
+	"context"
 	"errors"
 	"testing"
 
@@ -14,11 +15,14 @@ import (
 )
 
 func TestTrackingService_Create_CargoIdInvalid(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoTracking := new(mockTracking.MockRepository)
 	repoCargo := new(mockCargo.MockRepository)
 	svc := NewTrackingService(repoTracking, repoCargo)
 
-	_, err := svc.Create(domainTracking.CreateRequest{Request: domainTracking.Request{CargoId: uuid.Nil}})
+	_, err := svc.Create(ctx, domainTracking.CreateRequest{Request: domainTracking.Request{CargoId: uuid.Nil}})
 	require.ErrorIs(t, err, domainTracking.ErrCargoInvalid)
 
 	repoCargo.AssertExpectations(t)
@@ -26,6 +30,9 @@ func TestTrackingService_Create_CargoIdInvalid(t *testing.T) {
 }
 
 func TestTrackingService_Create_CargoRepoError(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoTracking := new(mockTracking.MockRepository)
 	repoCargo := new(mockCargo.MockRepository)
 	svc := NewTrackingService(repoTracking, repoCargo)
@@ -33,9 +40,9 @@ func TestTrackingService_Create_CargoRepoError(t *testing.T) {
 	cargoID := uuid.New()
 	expectedErr := errors.New("db down")
 
-	repoCargo.On("FindByID", cargoID).Return((*domainCargo.Cargo)(nil), expectedErr).Once()
+	repoCargo.On("FindByID", ctx, cargoID).Return((*domainCargo.Cargo)(nil), expectedErr).Once()
 
-	_, err := svc.Create(domainTracking.CreateRequest{
+	_, err := svc.Create(ctx, domainTracking.CreateRequest{
 		Request: domainTracking.Request{
 			CargoId:      cargoID,
 			ToStatusCode: "IN_TRANSIT",
@@ -48,14 +55,17 @@ func TestTrackingService_Create_CargoRepoError(t *testing.T) {
 }
 
 func TestTrackingService_Create_CargoNotFound(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoTracking := new(mockTracking.MockRepository)
 	repoCargo := new(mockCargo.MockRepository)
 	svc := NewTrackingService(repoTracking, repoCargo)
 
 	cargoID := uuid.New()
-	repoCargo.On("FindByID", cargoID).Return((*domainCargo.Cargo)(nil), nil).Once()
+	repoCargo.On("FindByID", ctx, cargoID).Return((*domainCargo.Cargo)(nil), nil).Once()
 
-	_, err := svc.Create(domainTracking.CreateRequest{
+	_, err := svc.Create(ctx, domainTracking.CreateRequest{
 		Request: domainTracking.Request{
 			CargoId:      cargoID,
 			ToStatusCode: "IN_TRANSIT",
@@ -68,6 +78,9 @@ func TestTrackingService_Create_CargoNotFound(t *testing.T) {
 }
 
 func TestTrackingService_Create_TrackingNotInitialized(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoTracking := new(mockTracking.MockRepository)
 	repoCargo := new(mockCargo.MockRepository)
 	svc := NewTrackingService(repoTracking, repoCargo)
@@ -77,9 +90,9 @@ func TestTrackingService_Create_TrackingNotInitialized(t *testing.T) {
 		ID:         cargoID,
 		StatusCode: nil,
 	}
-	repoCargo.On("FindByID", cargoID).Return(c, nil).Once()
+	repoCargo.On("FindByID", ctx, cargoID).Return(c, nil).Once()
 
-	_, err := svc.Create(domainTracking.CreateRequest{
+	_, err := svc.Create(ctx, domainTracking.CreateRequest{
 		Request: domainTracking.Request{
 			CargoId:      cargoID,
 			ToStatusCode: "IN_TRANSIT",
@@ -92,6 +105,9 @@ func TestTrackingService_Create_TrackingNotInitialized(t *testing.T) {
 }
 
 func TestTrackingService_Create_NoOpTransition(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoTracking := new(mockTracking.MockRepository)
 	repoCargo := new(mockCargo.MockRepository)
 	svc := NewTrackingService(repoTracking, repoCargo)
@@ -103,9 +119,9 @@ func TestTrackingService_Create_NoOpTransition(t *testing.T) {
 		ID:         cargoID,
 		StatusCode: &cur,
 	}
-	repoCargo.On("FindByID", cargoID).Return(c, nil).Once()
+	repoCargo.On("FindByID", ctx, cargoID).Return(c, nil).Once()
 
-	_, err := svc.Create(domainTracking.CreateRequest{
+	_, err := svc.Create(ctx, domainTracking.CreateRequest{
 		Request: domainTracking.Request{
 			CargoId:      cargoID,
 			ToStatusCode: "IN_TRANSIT",
@@ -118,6 +134,9 @@ func TestTrackingService_Create_NoOpTransition(t *testing.T) {
 }
 
 func TestTrackingService_Create_IsStatusTransitionAllowed_Error(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoTracking := new(mockTracking.MockRepository)
 	repoCargo := new(mockCargo.MockRepository)
 	svc := NewTrackingService(repoTracking, repoCargo)
@@ -129,11 +148,11 @@ func TestTrackingService_Create_IsStatusTransitionAllowed_Error(t *testing.T) {
 	expectedErr := errors.New("transition table error")
 
 	c := &domainCargo.Cargo{ID: cargoID, StatusCode: &from}
-	repoCargo.On("FindByID", cargoID).Return(c, nil).Once()
+	repoCargo.On("FindByID", ctx, cargoID).Return(c, nil).Once()
 
-	repoTracking.On("IsStatusTransitionAllowed", from, to, reason).Return(false, expectedErr).Once()
+	repoTracking.On("IsStatusTransitionAllowed", ctx, from, to, reason).Return(false, expectedErr).Once()
 
-	_, err := svc.Create(domainTracking.CreateRequest{
+	_, err := svc.Create(ctx, domainTracking.CreateRequest{
 		Request: domainTracking.Request{
 			CargoId:      cargoID,
 			ToStatusCode: to,
@@ -147,6 +166,9 @@ func TestTrackingService_Create_IsStatusTransitionAllowed_Error(t *testing.T) {
 }
 
 func TestTrackingService_Create_InvalidStatusTransition(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoTracking := new(mockTracking.MockRepository)
 	repoCargo := new(mockCargo.MockRepository)
 	svc := NewTrackingService(repoTracking, repoCargo)
@@ -157,11 +179,11 @@ func TestTrackingService_Create_InvalidStatusTransition(t *testing.T) {
 	reason := (*string)(nil)
 
 	c := &domainCargo.Cargo{ID: cargoID, StatusCode: &from}
-	repoCargo.On("FindByID", cargoID).Return(c, nil).Once()
+	repoCargo.On("FindByID", ctx, cargoID).Return(c, nil).Once()
 
-	repoTracking.On("IsStatusTransitionAllowed", from, to, reason).Return(false, nil).Once()
+	repoTracking.On("IsStatusTransitionAllowed", ctx, from, to, reason).Return(false, nil).Once()
 
-	_, err := svc.Create(domainTracking.CreateRequest{
+	_, err := svc.Create(ctx, domainTracking.CreateRequest{
 		Request: domainTracking.Request{
 			CargoId:      cargoID,
 			ToStatusCode: to,
@@ -175,6 +197,9 @@ func TestTrackingService_Create_InvalidStatusTransition(t *testing.T) {
 }
 
 func TestTrackingService_Create_Success(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoTracking := new(mockTracking.MockRepository)
 	repoCargo := new(mockCargo.MockRepository)
 	svc := NewTrackingService(repoTracking, repoCargo)
@@ -185,9 +210,9 @@ func TestTrackingService_Create_Success(t *testing.T) {
 	reason := (*string)(nil)
 
 	c := &domainCargo.Cargo{ID: cargoID, StatusCode: &from}
-	repoCargo.On("FindByID", cargoID).Return(c, nil).Once()
+	repoCargo.On("FindByID", ctx, cargoID).Return(c, nil).Once()
 
-	repoTracking.On("IsStatusTransitionAllowed", from, to, reason).Return(true, nil).Once()
+	repoTracking.On("IsStatusTransitionAllowed", ctx, from, to, reason).Return(true, nil).Once()
 
 	expected := &domainTracking.Tracking{
 		ID:             uuid.New(),
@@ -198,6 +223,7 @@ func TestTrackingService_Create_Success(t *testing.T) {
 
 	repoTracking.
 		On("CreateTrackingAndUpdateCargoStatus",
+			ctx,
 			mock.MatchedBy(func(req *domainTracking.CreateRequest) bool {
 				if req == nil {
 					return false
@@ -213,7 +239,7 @@ func TestTrackingService_Create_Success(t *testing.T) {
 		Return(expected, nil).
 		Once()
 
-	out, err := svc.Create(domainTracking.CreateRequest{
+	out, err := svc.Create(ctx, domainTracking.CreateRequest{
 		Request: domainTracking.Request{
 			CargoId:      cargoID,
 			ToStatusCode: to,
@@ -229,6 +255,9 @@ func TestTrackingService_Create_Success(t *testing.T) {
 }
 
 func TestTrackingService_Find_DelegatesToRepo(t *testing.T) {
+
+	var ctx = context.Background()
+
 	repoTracking := new(mockTracking.MockRepository)
 	repoCargo := new(mockCargo.MockRepository)
 	svc := NewTrackingService(repoTracking, repoCargo)
@@ -238,11 +267,11 @@ func TestTrackingService_Find_DelegatesToRepo(t *testing.T) {
 
 	from := "PENDING"
 	c := &domainCargo.Cargo{ID: cargoID, StatusCode: &from}
-	repoCargo.On("FindByID", cargoID).Return(c, nil).Once()
+	repoCargo.On("FindByID", ctx, cargoID).Return(c, nil).Once()
 
-	repoTracking.On("Query", cargoID).Return(expected, nil).Once()
+	repoTracking.On("Query", ctx, cargoID).Return(expected, nil).Once()
 
-	out, err := svc.Find(cargoID)
+	out, err := svc.Find(ctx, cargoID)
 	require.NoError(t, err)
 	require.Equal(t, expected, out)
 

@@ -1,6 +1,8 @@
 package tracking
 
 import (
+	"context"
+
 	"github.com/google/uuid"
 	"github.com/raffo8924/shipping-tracking-service/internal/domain/cargo"
 	"github.com/raffo8924/shipping-tracking-service/internal/domain/tracking"
@@ -16,12 +18,12 @@ func NewTrackingService(repoTracking tracking.Repository, repoCargo cargo.Reposi
 	return &trackingService{repoTracking: repoTracking, repoCargo: repoCargo}
 }
 
-func (c *trackingService) Create(input tracking.CreateRequest) (*tracking.Tracking, error) {
+func (c *trackingService) Create(ctx context.Context, input tracking.CreateRequest) (*tracking.Tracking, error) {
 	if input.CargoId == uuid.Nil {
 		return nil, tracking.ErrCargoInvalid
 	}
 
-	cargoFound, err := c.repoCargo.FindByID(input.CargoId)
+	cargoFound, err := c.repoCargo.FindByID(ctx, input.CargoId)
 	if err != nil {
 		return nil, err
 	}
@@ -37,7 +39,7 @@ func (c *trackingService) Create(input tracking.CreateRequest) (*tracking.Tracki
 		return nil, tracking.ErrTrackingNoopTransition
 	}
 
-	allowed, err := c.repoTracking.IsStatusTransitionAllowed(*cargoFound.StatusCode, input.ToStatusCode, input.ReasonCode)
+	allowed, err := c.repoTracking.IsStatusTransitionAllowed(ctx, *cargoFound.StatusCode, input.ToStatusCode, input.ReasonCode)
 	if err != nil {
 		return nil, err
 	}
@@ -51,13 +53,13 @@ func (c *trackingService) Create(input tracking.CreateRequest) (*tracking.Tracki
 	}
 	input.ID = id
 
-	return c.repoTracking.CreateTrackingAndUpdateCargoStatus(&input)
+	return c.repoTracking.CreateTrackingAndUpdateCargoStatus(ctx, &input)
 }
 
 // Find implements Service.
-func (c *trackingService) Find(cargoId uuid.UUID) (*tracking.ResponseList, error) {
+func (c *trackingService) Find(ctx context.Context, cargoId uuid.UUID) (*tracking.ResponseList, error) {
 
-	cargoFound, err := c.repoCargo.FindByID(cargoId)
+	cargoFound, err := c.repoCargo.FindByID(ctx, cargoId)
 	if err != nil {
 		return nil, err
 	}
@@ -65,5 +67,5 @@ func (c *trackingService) Find(cargoId uuid.UUID) (*tracking.ResponseList, error
 		return nil, tracking.ErrCargoNotFound
 	}
 
-	return c.repoTracking.Query(cargoId)
+	return c.repoTracking.Query(ctx, cargoId)
 }

@@ -1,14 +1,16 @@
 package vessel
 
 import (
+	"context"
+
 	"github.com/google/uuid"
-	vessel2 "github.com/raffo8924/shipping-tracking-service/internal/domain/vessel"
+	"github.com/raffo8924/shipping-tracking-service/internal/domain/vessel"
 )
 
 type Service interface {
-	Create(input vessel2.CreateRequest) (*vessel2.Vessel, error)
-	Update(id uuid.UUID, input vessel2.UpdateRequest) (*vessel2.Vessel, error)
-	GetByID(id uuid.UUID) (*vessel2.Vessel, error)
-	Find(filter vessel2.Filter) (*vessel2.ResponseList, error)
-	Remove(id uuid.UUID) error
+	Create(ctx context.Context, input vessel.CreateRequest) (*vessel.Vessel, error)
+	Update(ctx context.Context, id uuid.UUID, input vessel.UpdateRequest) (*vessel.Vessel, error)
+	GetByID(ctx context.Context, id uuid.UUID) (*vessel.Vessel, error)
+	Find(ctx context.Context, filter vessel.Filter) (*vessel.ResponseList, error)
+	Remove(ctx context.Context, id uuid.UUID) error
 }

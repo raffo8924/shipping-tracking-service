@@ -33,7 +33,7 @@ func (v *VesselHandler) GetVessels(ctx context.Context, request api.GetVesselsRe
 		filter.ID = &id
 	}
 
-	result, err := v.service.Find(filter)
+	result, err := v.service.Find(ctx, filter)
 	if err != nil {
 		v.log.Error().
 			Err(err).
@@ -71,7 +71,7 @@ func (v *VesselHandler) CreateVessel(ctx context.Context, request api.CreateVess
 		},
 	}
 
-	created, err := v.service.Create(input)
+	created, err := v.service.Create(ctx, input)
 	if err != nil {
 		httpErr := MapErrorHttp(err)
 		evt := v.log.Error()
@@ -98,7 +98,7 @@ func (v *VesselHandler) CreateVessel(ctx context.Context, request api.CreateVess
 func (v *VesselHandler) DeleteVessel(ctx context.Context, request api.DeleteVesselRequestObject) (api.DeleteVesselResponseObject, error) {
 	id := request.VesselId
 
-	if err := v.service.Remove(id); err != nil {
+	if err := v.service.Remove(ctx, id); err != nil {
 
 		v.log.Error().
 			Err(err).
@@ -123,7 +123,7 @@ func (v *VesselHandler) DeleteVessel(ctx context.Context, request api.DeleteVess
 func (v *VesselHandler) GetVessel(ctx context.Context, request api.GetVesselRequestObject) (api.GetVesselResponseObject, error) {
 	id := request.VesselId
 
-	model, err := v.service.GetByID(id)
+	model, err := v.service.GetByID(ctx, id)
 	if err != nil {
 		httpErr := MapErrorHttp(err)
 
@@ -170,7 +170,7 @@ func (v *VesselHandler) UpdateVessel(ctx context.Context, request api.UpdateVess
 		},
 	}
 
-	updated, err := v.service.Update(id, input)
+	updated, err := v.service.Update(ctx, id, input)
 	if err != nil {
 		httpErr := MapErrorHttp(err)
 

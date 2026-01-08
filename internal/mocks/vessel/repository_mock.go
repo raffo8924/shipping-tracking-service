@@ -3,6 +3,8 @@
 package vesselmocks
 
 import (
+	context "context"
+
 	uuid "github.com/google/uuid"
 	mock "github.com/stretchr/testify/mock"
 
@@ -22,9 +24,9 @@ func (_m *MockRepository) EXPECT() *MockRepository_Expecter {
 	return &MockRepository_Expecter{mock: &_m.Mock}
 }
 
-// Create provides a mock function with given fields: u
-func (_m *MockRepository) Create(u *vessel.CreateRequest) (*vessel.Vessel, error) {
-	ret := _m.Called(u)
+// Create provides a mock function with given fields: ctx, u
+func (_m *MockRepository) Create(ctx context.Context, u *vessel.CreateRequest) (*vessel.Vessel, error) {
+	ret := _m.Called(ctx, u)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Create")
@@ -32,19 +34,19 @@ func (_m *MockRepository) Create(u *vessel.CreateRequest) (*vessel.Vessel, error
 
 	var r0 *vessel.Vessel
 	var r1 error
-	if rf, ok := ret.Get(0).(func(*vessel.CreateRequest) (*vessel.Vessel, error)); ok {
-		return rf(u)
+	if rf, ok := ret.Get(0).(func(context.Context, *vessel.CreateRequest) (*vessel.Vessel, error)); ok {
+		return rf(ctx, u)
 	}
-	if rf, ok := ret.Get(0).(func(*vessel.CreateRequest) *vessel.Vessel); ok {
-		r0 = rf(u)
+	if rf, ok := ret.Get(0).(func(context.Context, *vessel.CreateRequest) *vessel.Vessel); ok {
+		r0 = rf(ctx, u)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*vessel.Vessel)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(*vessel.CreateRequest) error); ok {
-		r1 = rf(u)
+	if rf, ok := ret.Get(1).(func(context.Context, *vessel.CreateRequest) error); ok {
+		r1 = rf(ctx, u)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -58,14 +60,15 @@ type MockRepository_Create_Call struct {
 }
 
 // Create is a helper method to define mock.On call
+//   - ctx context.Context
 //   - u *vessel.CreateRequest
-func (_e *MockRepository_Expecter) Create(u interface{}) *MockRepository_Create_Call {
-	return &MockRepository_Create_Call{Call: _e.mock.On("Create", u)}
+func (_e *MockRepository_Expecter) Create(ctx interface{}, u interface{}) *MockRepository_Create_Call {
+	return &MockRepository_Create_Call{Call: _e.mock.On("Create", ctx, u)}
 }
 
-func (_c *MockRepository_Create_Call) Run(run func(u *vessel.CreateRequest)) *MockRepository_Create_Call {
+func (_c *MockRepository_Create_Call) Run(run func(ctx context.Context, u *vessel.CreateRequest)) *MockRepository_Create_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(*vessel.CreateRequest))
+		run(args[0].(context.Context), args[1].(*vessel.CreateRequest))
 	})
 	return _c
 }
@@ -75,22 +78,22 @@ func (_c *MockRepository_Create_Call) Return(_a0 *vessel.Vessel, _a1 error) *Moc
 	return _c
 }
 
-func (_c *MockRepository_Create_Call) RunAndReturn(run func(*vessel.CreateRequest) (*vessel.Vessel, error)) *MockRepository_Create_Call {
+func (_c *MockRepository_Create_Call) RunAndReturn(run func(context.Context, *vessel.CreateRequest) (*vessel.Vessel, error)) *MockRepository_Create_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
-// Delete provides a mock function with given fields: id
-func (_m *MockRepository) Delete(id uuid.UUID) error {
-	ret := _m.Called(id)
+// Delete provides a mock function with given fields: ctx, id
+func (_m *MockRepository) Delete(ctx context.Context, id uuid.UUID) error {
+	ret := _m.Called(ctx, id)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Delete")
 	}
 
 	var r0 error
-	if rf, ok := ret.Get(0).(func(uuid.UUID) error); ok {
-		r0 = rf(id)
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID) error); ok {
+		r0 = rf(ctx, id)
 	} else {
 		r0 = ret.Error(0)
 	}
@@ -104,14 +107,15 @@ type MockRepository_Delete_Call struct {
 }
 
 // Delete is a helper method to define mock.On call
+//   - ctx context.Context
 //   - id uuid.UUID
-func (_e *MockRepository_Expecter) Delete(id interface{}) *MockRepository_Delete_Call {
-	return &MockRepository_Delete_Call{Call: _e.mock.On("Delete", id)}
+func (_e *MockRepository_Expecter) Delete(ctx interface{}, id interface{}) *MockRepository_Delete_Call {
+	return &MockRepository_Delete_Call{Call: _e.mock.On("Delete", ctx, id)}
 }
 
-func (_c *MockRepository_Delete_Call) Run(run func(id uuid.UUID)) *MockRepository_Delete_Call {
+func (_c *MockRepository_Delete_Call) Run(run func(ctx context.Context, id uuid.UUID)) *MockRepository_Delete_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(uuid.UUID))
+		run(args[0].(context.Context), args[1].(uuid.UUID))
 	})
 	return _c
 }
@@ -121,14 +125,14 @@ func (_c *MockRepository_Delete_Call) Return(_a0 error) *MockRepository_Delete_C
 	return _c
 }
 
-func (_c *MockRepository_Delete_Call) RunAndReturn(run func(uuid.UUID) error) *MockRepository_Delete_Call {
+func (_c *MockRepository_Delete_Call) RunAndReturn(run func(context.Context, uuid.UUID) error) *MockRepository_Delete_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
-// FindByID provides a mock function with given fields: id
-func (_m *MockRepository) FindByID(id uuid.UUID) (*vessel.Vessel, error) {
-	ret := _m.Called(id)
+// FindByID provides a mock function with given fields: ctx, id
+func (_m *MockRepository) FindByID(ctx context.Context, id uuid.UUID) (*vessel.Vessel, error) {
+	ret := _m.Called(ctx, id)
 
 	if len(ret) == 0 {
 		panic("no return value specified for FindByID")
@@ -136,19 +140,19 @@ func (_m *MockRepository) FindByID(id uuid.UUID) (*vessel.Vessel, error) {
 
 	var r0 *vessel.Vessel
 	var r1 error
-	if rf, ok := ret.Get(0).(func(uuid.UUID) (*vessel.Vessel, error)); ok {
-		return rf(id)
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID) (*vessel.Vessel, error)); ok {
+		return rf(ctx, id)
 	}
-	if rf, ok := ret.Get(0).(func(uuid.UUID) *vessel.Vessel); ok {
-		r0 = rf(id)
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID) *vessel.Vessel); ok {
+		r0 = rf(ctx, id)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*vessel.Vessel)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(uuid.UUID) error); ok {
-		r1 = rf(id)
+	if rf, ok := ret.Get(1).(func(context.Context, uuid.UUID) error); ok {
+		r1 = rf(ctx, id)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -162,14 +166,15 @@ type MockRepository_FindByID_Call struct {
 }
 
 // FindByID is a helper method to define mock.On call
+//   - ctx context.Context
 //   - id uuid.UUID
-func (_e *MockRepository_Expecter) FindByID(id interface{}) *MockRepository_FindByID_Call {
-	return &MockRepository_FindByID_Call{Call: _e.mock.On("FindByID", id)}
+func (_e *MockRepository_Expecter) FindByID(ctx interface{}, id interface{}) *MockRepository_FindByID_Call {
+	return &MockRepository_FindByID_Call{Call: _e.mock.On("FindByID", ctx, id)}
 }
 
-func (_c *MockRepository_FindByID_Call) Run(run func(id uuid.UUID)) *MockRepository_FindByID_Call {
+func (_c *MockRepository_FindByID_Call) Run(run func(ctx context.Context, id uuid.UUID)) *MockRepository_FindByID_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(uuid.UUID))
+		run(args[0].(context.Context), args[1].(uuid.UUID))
 	})
 	return _c
 }
@@ -179,14 +184,14 @@ func (_c *MockRepository_FindByID_Call) Return(_a0 *vessel.Vessel, _a1 error) *M
 	return _c
 }
 
-func (_c *MockRepository_FindByID_Call) RunAndReturn(run func(uuid.UUID) (*vessel.Vessel, error)) *MockRepository_FindByID_Call {
+func (_c *MockRepository_FindByID_Call) RunAndReturn(run func(context.Context, uuid.UUID) (*vessel.Vessel, error)) *MockRepository_FindByID_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
-// FindByName provides a mock function with given fields: name
-func (_m *MockRepository) FindByName(name string) (*vessel.Vessel, error) {
-	ret := _m.Called(name)
+// FindByName provides a mock function with given fields: ctx, name
+func (_m *MockRepository) FindByName(ctx context.Context, name string) (*vessel.Vessel, error) {
+	ret := _m.Called(ctx, name)
 
 	if len(ret) == 0 {
 		panic("no return value specified for FindByName")
@@ -194,19 +199,19 @@ func (_m *MockRepository) FindByName(name string) (*vessel.Vessel, error) {
 
 	var r0 *vessel.Vessel
 	var r1 error
-	if rf, ok := ret.Get(0).(func(string) (*vessel.Vessel, error)); ok {
-		return rf(name)
+	if rf, ok := ret.Get(0).(func(context.Context, string) (*vessel.Vessel, error)); ok {
+		return rf(ctx, name)
 	}
-	if rf, ok := ret.Get(0).(func(string) *vessel.Vessel); ok {
-		r0 = rf(name)
+	if rf, ok := ret.Get(0).(func(context.Context, string) *vessel.Vessel); ok {
+		r0 = rf(ctx, name)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*vessel.Vessel)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(string) error); ok {
-		r1 = rf(name)
+	if rf, ok := ret.Get(1).(func(context.Context, string) error); ok {
+		r1 = rf(ctx, name)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -220,14 +225,15 @@ type MockRepository_FindByName_Call struct {
 }
 
 // FindByName is a helper method to define mock.On call
+//   - ctx context.Context
 //   - name string
-func (_e *MockRepository_Expecter) FindByName(name interface{}) *MockRepository_FindByName_Call {
-	return &MockRepository_FindByName_Call{Call: _e.mock.On("FindByName", name)}
+func (_e *MockRepository_Expecter) FindByName(ctx interface{}, name interface{}) *MockRepository_FindByName_Call {
+	return &MockRepository_FindByName_Call{Call: _e.mock.On("FindByName", ctx, name)}
 }
 
-func (_c *MockRepository_FindByName_Call) Run(run func(name string)) *MockRepository_FindByName_Call {
+func (_c *MockRepository_FindByName_Call) Run(run func(ctx context.Context, name string)) *MockRepository_FindByName_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(string))
+		run(args[0].(context.Context), args[1].(string))
 	})
 	return _c
 }
@@ -237,14 +243,14 @@ func (_c *MockRepository_FindByName_Call) Return(_a0 *vessel.Vessel, _a1 error) 
 	return _c
 }
 
-func (_c *MockRepository_FindByName_Call) RunAndReturn(run func(string) (*vessel.Vessel, error)) *MockRepository_FindByName_Call {
+func (_c *MockRepository_FindByName_Call) RunAndReturn(run func(context.Context, string) (*vessel.Vessel, error)) *MockRepository_FindByName_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
-// IsUsedByCargos provides a mock function with given fields: id
-func (_m *MockRepository) IsUsedByCargos(id uuid.UUID) (bool, error) {
-	ret := _m.Called(id)
+// IsUsedByCargos provides a mock function with given fields: ctx, id
+func (_m *MockRepository) IsUsedByCargos(ctx context.Context, id uuid.UUID) (bool, error) {
+	ret := _m.Called(ctx, id)
 
 	if len(ret) == 0 {
 		panic("no return value specified for IsUsedByCargos")
@@ -252,17 +258,17 @@ func (_m *MockRepository) IsUsedByCargos(id uuid.UUID) (bool, error) {
 
 	var r0 bool
 	var r1 error
-	if rf, ok := ret.Get(0).(func(uuid.UUID) (bool, error)); ok {
-		return rf(id)
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID) (bool, error)); ok {
+		return rf(ctx, id)
 	}
-	if rf, ok := ret.Get(0).(func(uuid.UUID) bool); ok {
-		r0 = rf(id)
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID) bool); ok {
+		r0 = rf(ctx, id)
 	} else {
 		r0 = ret.Get(0).(bool)
 	}
 
-	if rf, ok := ret.Get(1).(func(uuid.UUID) error); ok {
-		r1 = rf(id)
+	if rf, ok := ret.Get(1).(func(context.Context, uuid.UUID) error); ok {
+		r1 = rf(ctx, id)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -276,14 +282,15 @@ type MockRepository_IsUsedByCargos_Call struct {
 }
 
 // IsUsedByCargos is a helper method to define mock.On call
+//   - ctx context.Context
 //   - id uuid.UUID
-func (_e *MockRepository_Expecter) IsUsedByCargos(id interface{}) *MockRepository_IsUsedByCargos_Call {
-	return &MockRepository_IsUsedByCargos_Call{Call: _e.mock.On("IsUsedByCargos", id)}
+func (_e *MockRepository_Expecter) IsUsedByCargos(ctx interface{}, id interface{}) *MockRepository_IsUsedByCargos_Call {
+	return &MockRepository_IsUsedByCargos_Call{Call: _e.mock.On("IsUsedByCargos", ctx, id)}
 }
 
-func (_c *MockRepository_IsUsedByCargos_Call) Run(run func(id uuid.UUID)) *MockRepository_IsUsedByCargos_Call {
+func (_c *MockRepository_IsUsedByCargos_Call) Run(run func(ctx context.Context, id uuid.UUID)) *MockRepository_IsUsedByCargos_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(uuid.UUID))
+		run(args[0].(context.Context), args[1].(uuid.UUID))
 	})
 	return _c
 }
@@ -293,14 +300,14 @@ func (_c *MockRepository_IsUsedByCargos_Call) Return(_a0 bool, _a1 error) *MockR
 	return _c
 }
 
-func (_c *MockRepository_IsUsedByCargos_Call) RunAndReturn(run func(uuid.UUID) (bool, error)) *MockRepository_IsUsedByCargos_Call {
+func (_c *MockRepository_IsUsedByCargos_Call) RunAndReturn(run func(context.Context, uuid.UUID) (bool, error)) *MockRepository_IsUsedByCargos_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
-// Query provides a mock function with given fields: filter
-func (_m *MockRepository) Query(filter vessel.Filter) (*vessel.ResponseList, error) {
-	ret := _m.Called(filter)
+// Query provides a mock function with given fields: ctx, filter
+func (_m *MockRepository) Query(ctx context.Context, filter vessel.Filter) (*vessel.ResponseList, error) {
+	ret := _m.Called(ctx, filter)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Query")
@@ -308,19 +315,19 @@ func (_m *MockRepository) Query(filter vessel.Filter) (*vessel.ResponseList, err
 
 	var r0 *vessel.ResponseList
 	var r1 error
-	if rf, ok := ret.Get(0).(func(vessel.Filter) (*vessel.ResponseList, error)); ok {
-		return rf(filter)
+	if rf, ok := ret.Get(0).(func(context.Context, vessel.Filter) (*vessel.ResponseList, error)); ok {
+		return rf(ctx, filter)
 	}
-	if rf, ok := ret.Get(0).(func(vessel.Filter) *vessel.ResponseList); ok {
-		r0 = rf(filter)
+	if rf, ok := ret.Get(0).(func(context.Context, vessel.Filter) *vessel.ResponseList); ok {
+		r0 = rf(ctx, filter)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*vessel.ResponseList)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(vessel.Filter) error); ok {
-		r1 = rf(filter)
+	if rf, ok := ret.Get(1).(func(context.Context, vessel.Filter) error); ok {
+		r1 = rf(ctx, filter)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -334,14 +341,15 @@ type MockRepository_Query_Call struct {
 }
 
 // Query is a helper method to define mock.On call
+//   - ctx context.Context
 //   - filter vessel.Filter
-func (_e *MockRepository_Expecter) Query(filter interface{}) *MockRepository_Query_Call {
-	return &MockRepository_Query_Call{Call: _e.mock.On("Query", filter)}
+func (_e *MockRepository_Expecter) Query(ctx interface{}, filter interface{}) *MockRepository_Query_Call {
+	return &MockRepository_Query_Call{Call: _e.mock.On("Query", ctx, filter)}
 }
 
-func (_c *MockRepository_Query_Call) Run(run func(filter vessel.Filter)) *MockRepository_Query_Call {
+func (_c *MockRepository_Query_Call) Run(run func(ctx context.Context, filter vessel.Filter)) *MockRepository_Query_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(vessel.Filter))
+		run(args[0].(context.Context), args[1].(vessel.Filter))
 	})
 	return _c
 }
@@ -351,14 +359,14 @@ func (_c *MockRepository_Query_Call) Return(_a0 *vessel.ResponseList, _a1 error)
 	return _c
 }
 
-func (_c *MockRepository_Query_Call) RunAndReturn(run func(vessel.Filter) (*vessel.ResponseList, error)) *MockRepository_Query_Call {
+func (_c *MockRepository_Query_Call) RunAndReturn(run func(context.Context, vessel.Filter) (*vessel.ResponseList, error)) *MockRepository_Query_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
-// Update provides a mock function with given fields: id, u
-func (_m *MockRepository) Update(id uuid.UUID, u *vessel.UpdateRequest) (*vessel.Vessel, error) {
-	ret := _m.Called(id, u)
+// Update provides a mock function with given fields: ctx, id, u
+func (_m *MockRepository) Update(ctx context.Context, id uuid.UUID, u *vessel.UpdateRequest) (*vessel.Vessel, error) {
+	ret := _m.Called(ctx, id, u)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Update")
@@ -366,19 +374,19 @@ func (_m *MockRepository) Update(id uuid.UUID, u *vessel.UpdateRequest) (*vessel
 
 	var r0 *vessel.Vessel
 	var r1 error
-	if rf, ok := ret.Get(0).(func(uuid.UUID, *vessel.UpdateRequest) (*vessel.Vessel, error)); ok {
-		return rf(id, u)
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID, *vessel.UpdateRequest) (*vessel.Vessel, error)); ok {
+		return rf(ctx, id, u)
 	}
-	if rf, ok := ret.Get(0).(func(uuid.UUID, *vessel.UpdateRequest) *vessel.Vessel); ok {
-		r0 = rf(id, u)
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID, *vessel.UpdateRequest) *vessel.Vessel); ok {
+		r0 = rf(ctx, id, u)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*vessel.Vessel)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(uuid.UUID, *vessel.UpdateRequest) error); ok {
-		r1 = rf(id, u)
+	if rf, ok := ret.Get(1).(func(context.Context, uuid.UUID, *vessel.UpdateRequest) error); ok {
+		r1 = rf(ctx, id, u)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -392,15 +400,16 @@ type MockRepository_Update_Call struct {
 }
 
 // Update is a helper method to define mock.On call
+//   - ctx context.Context
 //   - id uuid.UUID
 //   - u *vessel.UpdateRequest
-func (_e *MockRepository_Expecter) Update(id interface{}, u interface{}) *MockRepository_Update_Call {
-	return &MockRepository_Update_Call{Call: _e.mock.On("Update", id, u)}
+func (_e *MockRepository_Expecter) Update(ctx interface{}, id interface{}, u interface{}) *MockRepository_Update_Call {
+	return &MockRepository_Update_Call{Call: _e.mock.On("Update", ctx, id, u)}
 }
 
-func (_c *MockRepository_Update_Call) Run(run func(id uuid.UUID, u *vessel.UpdateRequest)) *MockRepository_Update_Call {
+func (_c *MockRepository_Update_Call) Run(run func(ctx context.Context, id uuid.UUID, u *vessel.UpdateRequest)) *MockRepository_Update_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(uuid.UUID), args[1].(*vessel.UpdateRequest))
+		run(args[0].(context.Context), args[1].(uuid.UUID), args[2].(*vessel.UpdateRequest))
 	})
 	return _c
 }
@@ -410,7 +419,7 @@ func (_c *MockRepository_Update_Call) Return(_a0 *vessel.Vessel, _a1 error) *Moc
 	return _c
 }
 
-func (_c *MockRepository_Update_Call) RunAndReturn(run func(uuid.UUID, *vessel.UpdateRequest) (*vessel.Vessel, error)) *MockRepository_Update_Call {
+func (_c *MockRepository_Update_Call) RunAndReturn(run func(context.Context, uuid.UUID, *vessel.UpdateRequest) (*vessel.Vessel, error)) *MockRepository_Update_Call {
 	_c.Call.Return(run)
 	return _c
 }

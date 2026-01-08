@@ -1,0 +1,399 @@
+{
+	"info": {
+		"_postman_id": "96655397-f69b-4012-b31a-e1b6b9b303ec",
+		"name": "Deus Delivery Api",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "1142609"
+	},
+	"item": [
+		{
+			"name": "Vessels",
+			"item": [
+				{
+					"name": "Query Vessels",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/vessels?limit=5",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"vessels"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "5"
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "sort",
+									"value": "name|desc",
+									"disabled": true
+								},
+								{
+									"key": "name",
+									"value": "dun",
+									"disabled": true
+								}
+							]
+						},
+						"description": "This is a GET request and it is used to \"get\" data from an endpoint. There is no request body for a GET request, but you can use query parameters to help specify the resource you want data on (e.g., in this request, we have `id=1`).\n\nA successful GET response will have a `200 OK` status, and should include some kind of response body - for example, HTML web content or JSON data."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Vessel",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Successful POST request\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Oceanic Freight\",\n  \"capacity\": 32000,\n  \"currentLat\": -23.5505,\n  \"currentLng\": -46.6333\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/vessels",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"vessels"
+							]
+						},
+						"description": "This is a POST request, submitting data to an API via the request body. This request submits JSON data, and the data is reflected in the response.\n\nA successful POST request typically returns a `200 OK` or `201 Created` response code."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Vessel",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Successful PUT request\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201, 204]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Oceanic Freight v2\",\n  \"capacity\": 20000,\n  \"currentLat\": 19.4326,\n  \"currentLng\": -99.1332\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/vessels/019b9df1-11d8-74fc-b296-e996785ebc42",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"vessels",
+								"019b9df1-11d8-74fc-b296-e996785ebc42"
+							]
+						},
+						"description": "This is a PUT request and it is used to overwrite an existing piece of data. For instance, after you create an entity with a POST request, you may want to modify that later. You can do that using a PUT request. You typically identify the entity being updated by including an identifier in the URL (eg. `id=1`).\n\nA successful PUT request typically returns a `200 OK`, `201 Created`, or `204 No Content` response code."
+					},
+					"response": []
+				},
+				{
+					"name": "Remove Vessel",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Successful DELETE request\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 202, 204]);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/vessels/019b9df1-11d8-74fc-b296-e996785ebc42",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"vessels",
+								"019b9df1-11d8-74fc-b296-e996785ebc42"
+							]
+						},
+						"description": "This is a DELETE request, and it is used to delete data that was previously created via a POST request. You typically identify the entity being updated by including an identifier in the URL (eg. `id=1`).\n\nA successful DELETE request typically returns a `200 OK`, `202 Accepted`, or `204 No Content` response code."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Cargos",
+			"item": [
+				{
+					"name": "Query Cargoes",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/cargos?limit=5",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"cargos"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "5"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Cargo",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "\n{\n  \"reference\": \"REF-DUNDER-005\",\n  \"description\": \"Office paper and packaging materials\",\n  \"vesselId\": \"019b9df0-fad4-786f-913a-95c75ea95c62\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/cargos",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"cargos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Cargo",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reference\": \"REF-DUNDER-005\",\n  \"description\": \"Office paper and packaging materials x\",\n  \"vesselId\": \"019b9df0-fad4-786f-913a-95c75ea95c62\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/cargos/019b9e04-df71-720b-a607-c4fe55915845",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"cargos",
+								"019b9e04-df71-720b-a607-c4fe55915845"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Cargo",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/cargos/019b9e04-df71-720b-a607-c4fe55915845",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"cargos",
+								"019b9e04-df71-720b-a607-c4fe55915845"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Remove Cargo",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/cargos/019b9e04-df71-720b-a607-c4fe55915845",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"cargos",
+								"019b9e04-df71-720b-a607-c4fe55915845"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Trackings",
+			"item": [
+				{
+					"name": "Get Tracking by CargoId",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/cargos/019b9e04-ac7e-73ba-9fb7-ea390a3cef04/trackings",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"cargos",
+								"019b9e04-ac7e-73ba-9fb7-ea390a3cef04",
+								"trackings"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Change Status Cargo",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"toStatusCode\": \"DELIVERED\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/cargos/019b9e04-ac7e-73ba-9fb7-ea390a3cef04/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"cargos",
+								"019b9e04-ac7e-73ba-9fb7-ea390a3cef04",
+								"status"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "id",
+			"value": "1"
+		},
+		{
+			"key": "base_url",
+			"value": "https://template.postman-echo.com"
+		}
+	]
+}

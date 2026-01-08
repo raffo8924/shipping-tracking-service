@@ -236,6 +236,10 @@ func TestTrackingService_Find_DelegatesToRepo(t *testing.T) {
 	cargoID := uuid.New()
 	expected := &domainTracking.ResponseList{}
 
+	from := "PENDING"
+	c := &domainCargo.Cargo{ID: cargoID, StatusCode: &from}
+	repoCargo.On("FindByID", cargoID).Return(c, nil).Once()
+
 	repoTracking.On("Query", cargoID).Return(expected, nil).Once()
 
 	out, err := svc.Find(cargoID)

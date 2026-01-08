@@ -1,0 +1,40 @@
+# --- build stage ---
+FROM golang:1.25.5-alpine AS builder
+
+RUN apk add --no-cache git ca-certificates
+WORKDIR /app
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+
+RUN go test ./... -count=1
+
+# Build
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o /out/api ./cmd/api
+
+# --- runtime stage ---
+FROM alpine:3.20
+
+RUN apk add --no-cache ca-certificates curl netcat-openbsd
+
+# migrate CLI
+RUN curl -L https://github.com/golang-migrate/migrate/releases/download/v4.18.1/migrate.linux-amd64.tar.gz \
+  | tar -xz && mv migrate /usr/local/bin/migrate
+
+WORKDIR /app
+
+# cp binary from builder stage
+COPY --from=builder /out/api /usr/local/bin/api
+
+# migrations
+COPY internal/adapters/db/migrations /app/internal/adapters/db/migrations
+COPY 000002_init.up.sql /app/internal/adapters/db/migrations/000002_init.up.sql
+
+# entrypoint
+COPY scripts/entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
+
+EXPOSE 8080
+ENTRYPOINT ["/app/entrypoint.sh"]

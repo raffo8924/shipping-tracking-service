@@ -251,9 +251,7 @@ Main endpoints:
 ```json
 {
   "name": "Globex Corporation",
-  "capacity": 20000,
-  "currentLat": 37.7749,
-  "currentLng": -122.4194
+  "capacity": 20000
 }
 ```
 

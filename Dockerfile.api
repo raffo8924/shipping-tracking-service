@@ -30,7 +30,6 @@ COPY --from=builder /out/api /usr/local/bin/api
 
 # migrations
 COPY internal/adapters/db/migrations /app/internal/adapters/db/migrations
-COPY 000002_init.up.sql /app/internal/adapters/db/migrations/000002_init.up.sql
 
 # entrypoint
 COPY scripts/entrypoint.sh /app/entrypoint.sh

@@ -60,7 +60,6 @@ func NewTrackingConsumer(
 		return nil, err
 	}
 
-	// Topology idempotente
 	if err := ch.ExchangeDeclare(cfg.Exchange, "topic", true, false, false, false, nil); err != nil {
 		logger.Error().Err(err).Msg("failed to declare exchange")
 		_ = ch.Close()
@@ -139,7 +138,6 @@ func (c *TrackingConsumer) Start(ctx context.Context) error {
 
 			var evt dtracking.TrackingEvent
 			if err := json.Unmarshal(d.Body, &evt); err != nil {
-				// Poison message -> reject sin requeue
 				c.logger.Error().
 					Err(err).
 					Str("message_id", d.MessageId).
@@ -164,7 +162,6 @@ func (c *TrackingConsumer) Start(ctx context.Context) error {
 				msgLog = msgLog.With().Str("request_id", rid).Logger()
 			}
 
-			// 1) Registrar evento (guardar en cargo_events)
 			if err := c.service.RegisterEvent(ctx, evt); err != nil {
 				msgLog.Error().
 					Err(err).
@@ -175,7 +172,6 @@ func (c *TrackingConsumer) Start(ctx context.Context) error {
 				continue
 			}
 
-			// 2) Log OK + Ack
 			msgLog.Info().
 				Interface("event", evt).
 				Msg("tracking event registered successfully")

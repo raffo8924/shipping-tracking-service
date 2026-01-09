@@ -42,7 +42,6 @@ func NewMQTrackingPublisher(
 	logger.Info().
 		Msg("rabbitmq channel created")
 
-	// idempotent
 	if err := ch.ExchangeDeclare(
 		exchange,
 		"topic",

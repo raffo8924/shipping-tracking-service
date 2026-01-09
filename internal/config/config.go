@@ -31,9 +31,9 @@ func LoadDBConfig() *DBConfig {
 	return &DBConfig{
 		Host:     getEnv("DB_HOST", "localhost"),
 		Port:     getEnv("DB_PORT", "5432"),
-		User:     getEnv("DB_USER", "test"),
-		Password: getEnv("DB_PASSWORD", "test"),
-		Name:     getEnv("DB_NAME", "testdb"),
+		User:     getEnv("DB_USER", "shipping"),
+		Password: getEnv("DB_PASSWORD", "shipping"),
+		Name:     getEnv("DB_NAME", "shipping"),
 		Schema:   getEnv("DB_SCHEMA", "public"),
 	}
 }

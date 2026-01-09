@@ -140,6 +140,43 @@ create index idx_tracking_active_reason
     on cargo_tracking_event (reason_code)
     where removed = false;
 
+
+CREATE TABLE IF NOT EXISTS cargo_events (
+                                            id              uuid PRIMARY KEY,
+                                            cargo_id         uuid NOT NULL REFERENCES cargo(id) ON DELETE CASCADE,
+    old_status_code  text REFERENCES cargo_status(code),
+    new_status_code  text NOT NULL REFERENCES cargo_status(code),
+    created_at       timestamptz NOT NULL DEFAULT now(),
+    updated_at       timestamptz,
+    remove_at        timestamptz,
+    created_by       varchar(255),
+    updated_by       varchar(255),
+    removed_by       varchar(255),
+    removed          boolean NOT NULL DEFAULT false
+    );
+
+-- Constraint: avoid "no-op" events (old == new). Allows old_status_code NULL.
+ALTER TABLE cargo_events
+    ADD CONSTRAINT chk_cargo_events_status_change
+        CHECK (
+            old_status_code IS NULL
+                OR old_status_code IS DISTINCT FROM new_status_code
+    );
+
+-- Indexes
+-- 1) Queries by cargo_id (history per cargo)
+CREATE INDEX IF NOT EXISTS idx_cargo_events_cargo_id
+    ON cargo_events (cargo_id);
+
+-- 2) Timeline / audit queries by time
+CREATE INDEX IF NOT EXISTS idx_cargo_events_created_at
+    ON cargo_events (created_at);
+
+-- 3) Active (not removed) events per cargo, ordered by created_at
+CREATE INDEX IF NOT EXISTS idx_cargo_events_active
+    ON cargo_events (cargo_id, created_at)
+    WHERE removed = false;
+
 insert into cargo_status (code, name, is_terminal)
 values
     ('PENDING',                'Pending', false),

@@ -3,7 +3,6 @@ package cargo
 import (
 	"context"
 	"strings"
-	"time"
 
 	"github.com/google/uuid"
 	"github.com/raffo8924/shipping-tracking-service/internal/domain/cargo"
@@ -69,9 +68,9 @@ func (c *cargoService) Create(ctx context.Context, input cargo.CreateRequest) (*
 	}
 
 	evt := tracking.TrackingEvent{
-		CargoID:   created.ID.String(),
+		CargoID:   created.ID,
 		NewStatus: *created.StatusCode,
-		Timestamp: created.CreatedAt.UTC().Format(time.RFC3339),
+		Timestamp: created.CreatedAt,
 	}
 
 	_ = c.Publisher.PublishTrackingEvent(ctx, evt)

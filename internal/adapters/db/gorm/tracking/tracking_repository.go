@@ -124,6 +124,23 @@ func (r *trackingRepository) IsStatusTransitionAllowed(ctx context.Context, from
 	return count > 0, nil
 }
 
+func (r *trackingRepository) SaveEvent(ctx context.Context, event tracking.TrackingEvent) error {
+
+	model := &cross.CargoEventModel{
+		ID:            uuid.New(),
+		CargoID:       event.CargoID,
+		OldStatusCode: event.OldStatus,
+		NewStatusCode: event.NewStatus,
+		CreatedAt:     event.Timestamp,
+	}
+
+	if err := r.db.WithContext(ctx).Create(model).Error; err != nil {
+		return err
+	}
+
+	return nil
+}
+
 func applyCreateRequest(m *cross.CargoTrackingEventModel, r *tracking.CreateRequest) {
 	m.ID = r.ID
 	m.CargoID = r.CargoId

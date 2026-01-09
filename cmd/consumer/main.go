@@ -7,17 +7,35 @@ import (
 	"syscall"
 
 	amqp "github.com/rabbitmq/amqp091-go"
+	"github.com/raffo8924/shipping-tracking-service/internal/adapters/db/gorm/cargo"
+	"github.com/raffo8924/shipping-tracking-service/internal/adapters/db/gorm/tracking"
 	"github.com/raffo8924/shipping-tracking-service/internal/adapters/rabbitmq"
+	apptracking "github.com/raffo8924/shipping-tracking-service/internal/app/tracking"
 	"github.com/raffo8924/shipping-tracking-service/internal/config"
 	"github.com/raffo8924/shipping-tracking-service/internal/logging"
+	gormpostgres "gorm.io/driver/postgres"
+	"gorm.io/gorm"
 )
 
 func main() {
 	// ---- Config ----
 	mqConfig := config.LoadMQTTConfig()
+	dbConfig := config.LoadDBConfig()
 
 	env := os.Getenv("GO_ENV")
 	logger := logging.New(logging.Config{Env: env})
+
+	// ---- DB ----
+	gormDB, err := gorm.Open(gormpostgres.Open(dbConfig.DSN()), &gorm.Config{})
+	if err != nil {
+		logger.Fatal().Err(err).Msg("db connection failed")
+	}
+
+	// ---- Repositories ----
+	cargoRepository := cargo.NewCargoRepository(gormDB)
+	trackingRepository := tracking.NewTrackingRepository(gormDB)
+	// ---- Services ----
+	trackingEventService := apptracking.NewTrackingEventService(trackingRepository, cargoRepository)
 
 	// ---- Shutdown ctx ----
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
@@ -40,7 +58,7 @@ func main() {
 		}
 	}()
 
-	consumer, err := rabbitmq.NewTrackingConsumer(conn, mqConfig, logger)
+	consumer, err := rabbitmq.NewTrackingConsumer(conn, mqConfig, logger, trackingEventService)
 	if err != nil {
 		logger.Fatal().Err(err).Msg("failed to initialize tracking consumer")
 	}

@@ -200,6 +200,53 @@ func (_c *MockRepository_Query_Call) RunAndReturn(run func(context.Context, uuid
 	return _c
 }
 
+// SaveEvent provides a mock function with given fields: ctx, event
+func (_m *MockRepository) SaveEvent(ctx context.Context, event tracking.TrackingEvent) error {
+	ret := _m.Called(ctx, event)
+
+	if len(ret) == 0 {
+		panic("no return value specified for SaveEvent")
+	}
+
+	var r0 error
+	if rf, ok := ret.Get(0).(func(context.Context, tracking.TrackingEvent) error); ok {
+		r0 = rf(ctx, event)
+	} else {
+		r0 = ret.Error(0)
+	}
+
+	return r0
+}
+
+// MockRepository_SaveEvent_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'SaveEvent'
+type MockRepository_SaveEvent_Call struct {
+	*mock.Call
+}
+
+// SaveEvent is a helper method to define mock.On call
+//   - ctx context.Context
+//   - event tracking.TrackingEvent
+func (_e *MockRepository_Expecter) SaveEvent(ctx interface{}, event interface{}) *MockRepository_SaveEvent_Call {
+	return &MockRepository_SaveEvent_Call{Call: _e.mock.On("SaveEvent", ctx, event)}
+}
+
+func (_c *MockRepository_SaveEvent_Call) Run(run func(ctx context.Context, event tracking.TrackingEvent)) *MockRepository_SaveEvent_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		run(args[0].(context.Context), args[1].(tracking.TrackingEvent))
+	})
+	return _c
+}
+
+func (_c *MockRepository_SaveEvent_Call) Return(_a0 error) *MockRepository_SaveEvent_Call {
+	_c.Call.Return(_a0)
+	return _c
+}
+
+func (_c *MockRepository_SaveEvent_Call) RunAndReturn(run func(context.Context, tracking.TrackingEvent) error) *MockRepository_SaveEvent_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // NewMockRepository creates a new instance of MockRepository. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.
 // The first argument is typically a *testing.T value.
 func NewMockRepository(t interface {

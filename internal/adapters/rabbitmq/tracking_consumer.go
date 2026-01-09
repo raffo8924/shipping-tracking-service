@@ -8,6 +8,7 @@ import (
 	"time"
 
 	amqp "github.com/rabbitmq/amqp091-go"
+	apptracking "github.com/raffo8924/shipping-tracking-service/internal/app/tracking"
 	"github.com/raffo8924/shipping-tracking-service/internal/config"
 	dtracking "github.com/raffo8924/shipping-tracking-service/internal/domain/tracking"
 	"github.com/rs/zerolog"
@@ -17,18 +18,24 @@ type TrackingConsumer struct {
 	ch     *amqp.Channel
 	cfg    *config.MQTTPublisherConfig
 	logger zerolog.Logger
+
+	service apptracking.EventService
 }
 
 func NewTrackingConsumer(
 	conn *amqp.Connection,
 	cfg *config.MQTTPublisherConfig,
 	logger zerolog.Logger,
+	service apptracking.EventService,
 ) (*TrackingConsumer, error) {
 	if conn == nil {
 		return nil, errors.New("rabbitmq connection is nil")
 	}
 	if cfg == nil {
 		return nil, errors.New("mq config is nil")
+	}
+	if service == nil {
+		return nil, errors.New("tracking service is nil")
 	}
 	if cfg.Exchange == "" {
 		return nil, errors.New("mq exchange is empty")
@@ -92,9 +99,10 @@ func NewTrackingConsumer(
 		Msg("tracking consumer initialized")
 
 	return &TrackingConsumer{
-		ch:     ch,
-		cfg:    cfg,
-		logger: logger,
+		ch:      ch,
+		cfg:     cfg,
+		logger:  logger,
+		service: service,
 	}, nil
 }
 
@@ -152,14 +160,25 @@ func (c *TrackingConsumer) Start(ctx context.Context) error {
 				Dur("latency", time.Since(start)).
 				Logger()
 
-			// opcional: si publicas request_id en headers, lo logueamos
 			if rid, ok := headerString(d.Headers, "request_id"); ok {
 				msgLog = msgLog.With().Str("request_id", rid).Logger()
 			}
 
+			// 1) Registrar evento (guardar en cargo_events)
+			if err := c.service.RegisterEvent(ctx, evt); err != nil {
+				msgLog.Error().
+					Err(err).
+					Interface("event", evt).
+					Msg("failed to register tracking event; nack (requeue=true)")
+
+				_ = d.Nack(false, true) // requeue=true
+				continue
+			}
+
+			// 2) Log OK + Ack
 			msgLog.Info().
 				Interface("event", evt).
-				Msg("tracking event received")
+				Msg("tracking event registered successfully")
 
 			_ = d.Ack(false)
 		}

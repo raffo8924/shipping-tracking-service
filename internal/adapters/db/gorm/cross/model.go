@@ -73,3 +73,26 @@ type CargoTrackingEventModel struct {
 func (CargoTrackingEventModel) TableName() string {
 	return "cargo_tracking_event"
 }
+
+type CargoEventModel struct {
+	ID uuid.UUID `gorm:"type:uuid;primaryKey"`
+
+	CargoID uuid.UUID `gorm:"type:uuid;not null"`
+
+	OldStatusCode *string `gorm:"type:text"`
+	NewStatusCode string  `gorm:"type:text;not null"`
+
+	CreatedAt time.Time  `gorm:"type:timestamptz;not null;autoCreateTime"`
+	UpdatedAt *time.Time `gorm:"type:timestamptz;autoUpdateTime"`
+	RemoveAt  *time.Time `gorm:"type:timestamptz"`
+
+	CreatedBy *string `gorm:"type:varchar(255)"`
+	UpdatedBy *string `gorm:"type:varchar(255)"`
+	RemovedBy *string `gorm:"type:varchar(255)"`
+
+	Removed bool `gorm:"not null;default:false"`
+}
+
+func (CargoEventModel) TableName() string {
+	return "cargo_events"
+}

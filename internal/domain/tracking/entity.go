@@ -37,8 +37,8 @@ type ResponseList struct {
 }
 
 type TrackingEvent struct {
-	CargoID   string  `json:"cargo_id"`
-	OldStatus *string `json:"old_status,omitempty"`
-	NewStatus string  `json:"new_status"`
-	Timestamp string  `json:"timestamp"`
+	CargoID   uuid.UUID `json:"cargo_id"`
+	OldStatus *string   `json:"old_status,omitempty"`
+	NewStatus string    `json:"new_status"`
+	Timestamp time.Time `json:"timestamp"`
 }

@@ -48,3 +48,25 @@ services:
       postgres:
         condition: service_healthy
 
+  consumer:
+    build:
+      context: .
+      dockerfile: Dockerfile.consumer
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: shipping
+      DB_USER: shipping
+      DB_PASSWORD: shipping
+
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_EXCHANGE: tracking.events
+      RABBITMQ_ROUTING_KEY: tracking.event
+      RABBITMQ_QUEUE: tracking.shipping-tracking-service
+      RABBITMQ_PREFETCH: "10"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
